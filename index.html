@@ -277,6 +277,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                     <select id="freight-mode">
                       <option value="fixed">Готовая сумма за рейс</option>
                       <option value="distance">По пробегу и тарифу</option>
+                      <option value="tonne">Тариф за тонну</option>
                     </select>
                   </div>
                   <div id="distance-field" class="field" hidden>
@@ -286,6 +287,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                   <div id="rate-field" class="field" hidden>
                     <label for="rate">Тариф перевозки, ₽/км <span class="required-mark" id="rate-required" aria-hidden="true" hidden>*</span></label>
                     <input id="rate" inputmode="decimal" autocomplete="off" required>
+                  </div>
+                  <div id="freight-tonne-field" class="field field-full" hidden>
+                    <label for="freight-tonne">Тариф доставки, ₽/т <span class="required-mark" id="freight-tonne-required" aria-hidden="true" hidden>*</span></label>
+                    <input id="freight-tonne" inputmode="decimal" autocomplete="off" aria-describedby="freight-tonne-hint">
+                    <p class="hint" id="freight-tonne-hint">Тариф умножается на вес партии в тоннах. При загрузке в литрах вес рассчитывается по плотности.</p>
                   </div>
                   <div id="freight-fixed-field" class="field field-full">
                     <label for="freight-fixed">Стоимость доставки за рейс, ₽ <span class="required-mark" id="freight-fixed-required" aria-hidden="true" hidden>*</span></label>
@@ -688,7 +694,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       markup: 'markup-value', 'price-liter': 'sale-price-liter', price: 'sale-price', margin: 'margin-percent'
     };
     const numericFields = [
-      'distance', 'rate', 'freight-fixed', 'quantity', 'price', 'density',
+      'distance', 'rate', 'freight-fixed', 'freight-tonne', 'quantity', 'price', 'density',
       'credit-days', ...Object.values(creditInputs), ...Object.values(saleInputs), 'vat-rate'
     ];
     let sheetValues;
@@ -734,11 +740,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       const priceUnit = byId('price-unit').value;
       const validDensity = Number.isFinite(density) && density > 0;
       const load = unitsPerLoad(quantity, quantityUnit, validDensity ? density : NaN);
-      const fixedFreight = byId('freight-mode').value === 'fixed';
-      byId('distance-field').hidden = fixedFreight;
-      byId('rate-field').hidden = fixedFreight;
+      const freightMode = byId('freight-mode').value;
+      const fixedFreight = freightMode === 'fixed';
+      const distanceFreight = freightMode === 'distance';
+      const tonneFreight = freightMode === 'tonne';
+      byId('distance-field').hidden = !distanceFreight;
+      byId('rate-field').hidden = !distanceFreight;
       byId('freight-fixed-field').hidden = !fixedFreight;
-      const freight = fixedFreight ? inputs['freight-fixed'] : distance * rate;
+      byId('freight-tonne-field').hidden = !tonneFreight;
+      const freight = tonneFreight ? inputs['freight-tonne'] * load.t
+        : fixedFreight ? inputs['freight-fixed'] : distance * rate;
       const fuel = load[priceUnit] * price;
       const subtotal = freight + fuel;
 
@@ -781,6 +792,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       const vatRate = raw['vat-rate'] ? inputs['vat-rate'] : 0;
       const required = new Map([['quantity', 'объём'], ['price', 'закупочная цена']]);
       if (fixedFreight) required.set('freight-fixed', 'стоимость доставки');
+      else if (tonneFreight) required.set('freight-tonne', 'тариф доставки за тонну');
       else {
         required.set('distance', 'пробег');
         required.set('rate', 'тариф доставки');
@@ -788,7 +800,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       required.set(saleInput, percentMode ? 'процент маржи' : markupMode ? 'наценка' : 'цена продажи');
       if (creditDays > 0) required.set(creditInput, 'ставка отсрочки');
       const converts = unit => (quantityUnit === 'l') !== (unit === 'l');
-      const needsDensity = converts(priceUnit) || (!percentMode && converts(saleUnit))
+      const needsDensity = (tonneFreight && quantityUnit === 'l') || converts(priceUnit) || (!percentMode && converts(saleUnit))
         || (creditDays > 0 && creditRate > 0 && !annual && creditMode !== 'trip' && converts(creditMode));
       if (needsDensity) required.set('density', 'плотность топлива');
 
@@ -853,7 +865,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 
       sheetValues = {
         ready, load, quantityUnit, price, priceUnit, density: validDensity ? density : NaN,
-        fuel, freight, creditCost, creditDays, creditMode, creditRate, creditFuelOnly, saleTotal, vatRate
+        fuel, freight, fixedTripFreight: tonneFreight ? 0 : freight, creditCost, creditDays, creditMode, creditRate, creditFuelOnly, saleTotal, vatRate
       };
       updateSheetExport();
       quotePrices = {load, quantityUnit, saleBefore: ready ? saleBefore : NaN, saleTotal: ready ? saleTotal : NaN,
@@ -1126,9 +1138,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       showAmount('quote-cash-total', cashPrice * volume, ' ₽');
       const alternateCell = (id, price, deferredVariant) => {
         const v = sheetValues;
-        let fixed = v.freight;
+        let fixed = v.fixedTripFreight;
         if (deferredVariant && v.creditMode === 'trip') fixed += v.creditCost;
-        if (deferredVariant && v.creditMode === 'annual' && !v.creditFuelOnly) fixed += v.freight * v.creditRate * v.creditDays / 36500;
+        if (deferredVariant && v.creditMode === 'annual' && !v.creditFuelOnly) fixed += v.fixedTripFreight * v.creditRate * v.creditDays / 36500;
         const adjusted = byId('alt-mode').value === 'recalc' ? Number((price + fixed*(1/alternate-1/volume)).toFixed(2)) : price;
         byId(id).textContent = formatter.format(adjusted*alternate)+' ₽ · '+formatter.format(adjusted)+' ₽/'+unitLabel;
       };
