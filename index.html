@@ -274,11 +274,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                   </div>
                   <div class="field field-full">
                     <label for="freight-mode">Как посчитать доставку</label>
-                    <select id="freight-mode">
+                    <select id="freight-mode" aria-describedby="small-load-hint">
                       <option value="fixed">Готовая сумма за рейс</option>
                       <option value="distance">По пробегу и тарифу</option>
                       <option value="tonne">Тариф за тонну</option>
                     </select>
+                    <p class="hint" id="small-load-hint">Партии до 3 000 л отгружаем только с Еганово или Мячково.</p>
                   </div>
                   <div id="distance-field" class="field" hidden>
                     <label for="distance">Оплачиваемый пробег, км <span class="required-mark" id="distance-required" aria-hidden="true" hidden>*</span></label>
@@ -559,7 +560,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
               <p class="hint" id="quote-fuel-hint">Можно уточнить наименование для клиента.</p>
             </div>
             <div class="field field-full">
-              <label for="quote-delivery">Адрес или условия поставки</label>
+              <label for="quote-delivery">Адрес доставки клиента</label>
               <input id="quote-delivery" type="text" maxlength="280">
             </div>
             <div class="field">
@@ -746,8 +747,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       const customFuel = byId('fuel-type').value === 'custom';
       byId('fuel-custom-field').hidden = !customFuel;
       const fuelName = (customFuel ? byId('fuel-custom').value : byId('fuel-type').value).trim();
-      byId('quote-fuel').placeholder = fuelName;
-      byId('quote-fuel-hint').textContent = fuelName
+      byId('quote-fuel').placeholder = customFuel ? '' : fuelName;
+      byId('quote-fuel-hint').textContent = customFuel
+        ? 'Укажите только вид и марку топлива для клиента.'
+        : fuelName
         ? 'По умолчанию в КП подставляется вид топлива из расчёта.'
         : 'Укажите марку здесь или выберите вид топлива в расчёте.';
 
@@ -1131,7 +1134,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       const alternate = Number(parseNumber(alternateText).toFixed(6));
       const twoVolumes = Boolean(alternateText);
       const client = byId('quote-client').value.trim();
-      const fuel = byId('quote-fuel').value.trim() || fuelName;
+      const fuel = byId('quote-fuel').value.trim()
+        || (byId('fuel-type').value === 'custom' ? '' : fuelName);
       const deferred = creditDays > 0;
       const split = byId('quote-price-layout').value === 'split';
       const marginInDelivery = byId('quote-margin-target').value === 'delivery';
@@ -1375,7 +1379,7 @@ const offers = [["Башкортостан","АФК (площадка не ут�
       useOffer.addEventListener('click',()=>{
         const r=offers[Number(offerBox.value)];
         byId('price').value=String(r[5]).replace(/\s/g,''); byId('price-unit').value='t';
-        byId('fuel-type').value='custom'; byId('fuel-custom').value=r[3]; byId('export-supplier').value=r[2]+' · '+r[1]; byId('quote-fuel').value=r[3];
+        byId('fuel-type').value='custom'; byId('fuel-custom').value=r[3]; byId('export-supplier').value=r[2]+' · '+r[1];
         noteParameterChange(); calculate();
       });
     restoreParameters();
