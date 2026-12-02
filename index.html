@@ -272,6 +272,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                     <label for="fuel-custom">Наименование и марка топлива</label>
                     <input id="fuel-custom" type="text" maxlength="180">
                   </div>
+                  <div id="freight-fixed-field" class="field field-full">
+                    <label for="freight-fixed">Сумма доставки за рейс, ₽ <span class="required-mark" id="freight-fixed-required" aria-hidden="true" hidden>*</span></label>
+                    <input id="freight-fixed" inputmode="decimal" required autocomplete="off" placeholder="Например, 5000" aria-describedby="freight-fixed-hint">
+                    <p class="hint" id="freight-fixed-hint">Указанная сумма используется в расчёте и при выгрузке в таблицу.</p>
+                  </div>
                   <div class="field field-full">
                     <label for="freight-mode">Как посчитать доставку</label>
                     <select id="freight-mode" aria-describedby="small-load-hint">
@@ -293,10 +298,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                     <label for="freight-tonne">Тариф доставки, ₽/т <span class="required-mark" id="freight-tonne-required" aria-hidden="true" hidden>*</span></label>
                     <input id="freight-tonne" inputmode="decimal" autocomplete="off" aria-describedby="freight-tonne-hint">
                     <p class="hint" id="freight-tonne-hint">Тариф умножается на вес партии в тоннах. При загрузке в литрах вес рассчитывается по плотности.</p>
-                  </div>
-                  <div id="freight-fixed-field" class="field field-full">
-                    <label for="freight-fixed">Стоимость доставки за рейс, ₽ <span class="required-mark" id="freight-fixed-required" aria-hidden="true" hidden>*</span></label>
-                    <input id="freight-fixed" inputmode="decimal" required autocomplete="off" placeholder="Введите сумму">
                   </div>
                   <div class="field">
                     <label for="quantity">Загрузка машины <span class="required-mark" id="quantity-required" aria-hidden="true" hidden>*</span></label>
@@ -762,15 +763,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       const validDensity = Number.isFinite(density) && density > 0;
       const load = unitsPerLoad(quantity, quantityUnit, validDensity ? density : NaN);
       const freightMode = byId('freight-mode').value;
-      const fixedFreight = freightMode === 'fixed';
-      const distanceFreight = freightMode === 'distance';
-      const tonneFreight = freightMode === 'tonne';
+      const fixedFreight = raw['freight-fixed'] !== '' || freightMode === 'fixed';
+      const distanceFreight = !fixedFreight && freightMode === 'distance';
+      const tonneFreight = !fixedFreight && freightMode === 'tonne';
       byId('distance-field').hidden = !distanceFreight;
       byId('rate-field').hidden = !distanceFreight;
-      byId('freight-fixed-field').hidden = !fixedFreight;
       byId('freight-tonne-field').hidden = !tonneFreight;
-      const freight = tonneFreight ? inputs['freight-tonne'] * load.t
-        : fixedFreight ? inputs['freight-fixed'] : distance * rate;
+      const freight = fixedFreight ? inputs['freight-fixed']
+        : tonneFreight ? inputs['freight-tonne'] * load.t : distance * rate;
       const fuel = load[priceUnit] * price;
       const subtotal = freight + fuel;
 
