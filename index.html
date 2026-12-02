@@ -629,9 +629,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
             </div>
             <div class="field field-full">
               <label for="quote-supplier">Реквизиты поставщика</label>
-              <textarea id="quote-supplier" rows="4" maxlength="850">ООО «Центр Топливных Решений» (ООО «ЦТР»)
-ИНН 7722368477 · КПП 772901001 · ОГРН 1167746608380
-119530, г. Москва, Очаковское шоссе, д. 30, стр. 1, этаж 2, помещ. 3, ком. 1</textarea>
+              <textarea id="quote-supplier" rows="6" maxlength="850">Общество с ограниченной ответственностью «Центр Топливных Решений» (ООО «ЦТР»)
+ИНН 7722368477 · КПП 772901001 · ОГРН 1167746608380 · ОКПО 03287947
+Юридический адрес: 119530, город Москва, Очаковское шоссе, д. 30, стр. 1, этаж 2, помещ. 3, ком. 1
+Фактический и почтовый адрес: 141008, Московская область, г. Мытищи, ул. Лѐтная, стр. 19, оф. 462
+Генеральный директор: Карсаков Андрей Геннадьевич, действует на основании Устава</textarea>
             </div>
             <div class="field field-full">
               <label class="quote-bank-label" for="quote-include-bank">
@@ -641,10 +643,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
             </div>
             <div class="field field-full" id="quote-bank-field" hidden>
               <label for="quote-bank">Банковские реквизиты</label>
-              <textarea id="quote-bank" rows="4" maxlength="700">АО «АЛЬФА-БАНК», г. Москва
-БИК 044525593
-Расчётный счёт 40702810202680001882
-Корреспондентский счёт 30101810200000000593</textarea>
+              <textarea id="quote-bank" rows="4" maxlength="700">Филиал «Корпоративный» ПАО «Совкомбанк», г. Москва
+БИК 044525360
+Расчётный счёт 40702810512010606420
+Корреспондентский счёт 30101810445250000360</textarea>
             </div>
           </div>
           <p class="hint" id="quote-hint">Укажите цену продажи или маржу в разделе «Маржа и цена для клиента».</p>
@@ -1314,6 +1316,19 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     byId('quote-print').addEventListener('click', () => { if (updateQuote()) window.print(); });
 
     const parametersKey = 'centr-fuel-delivery-calculator:parameters:v1';
+    const previousQuoteDefaults = {
+      'quote-supplier': [
+        'ООО «Центр Топливных Решений» (ООО «ЦТР»)',
+        'ИНН 7722368477 · КПП 772901001 · ОГРН 1167746608380',
+        '119530, г. Москва, Очаковское шоссе, д. 30, стр. 1, этаж 2, помещ. 3, ком. 1'
+      ].join('\n'),
+      'quote-bank': [
+        'АО «АЛЬФА-БАНК», г. Москва',
+        'БИК 044525593',
+        'Расчётный счёт 40702810202680001882',
+        'Корреспондентский счёт 30101810200000000593'
+      ].join('\n')
+    };
     const parameterFields = [...document.querySelectorAll(
       '#calculator :is(input, select, textarea), #quote-form :is(input, select, textarea), .journal :is(input, select, textarea)'
     )].filter(field => field.id && !field.disabled && !field.readOnly);
@@ -1340,6 +1355,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
           if (field.type === 'checkbox') {
             if (typeof value === 'boolean') field.checked = value;
           } else if (typeof value === 'string') {
+            if (value.replace(/\r\n/g, '\n').trim() === previousQuoteDefaults[field.id]) continue;
             if (field.tagName !== 'SELECT' || [...field.options].some(option => option.value === value)) {
               field.value = value;
             }
