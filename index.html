@@ -113,7 +113,8 @@
     }
     .knowledge-header h2 { margin-bottom: 7px; font-size: clamp(26px, 3vw, 36px); }
     .knowledge-header p { color: #e0e8df; font-size: 15px; line-height: 1.5; }
-    .knowledge-documents-link {
+    .knowledge-header-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .knowledge-header-links a {
       display: inline-flex;
       align-items: center;
       min-height: 44px;
@@ -125,7 +126,7 @@
       font-weight: 700;
       text-decoration: none;
     }
-    .knowledge-documents-link:hover { background: #354f40; }
+    .knowledge-header-links a:hover { background: #354f40; }
     .knowledge-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -170,15 +171,42 @@
     .knowledge-group summary small { margin-top: 3px; color: var(--muted); font-size: 13px; line-height: 1.35; }
     .knowledge-body { padding: 13px; font-size: 14px; line-height: 1.55; }
     .knowledge-body > * + * { margin-top: 10px; }
-    .knowledge-body ul { margin-bottom: 0; padding-left: 20px; }
-    .knowledge-body ul:first-child { margin-top: 0; }
+    .knowledge-body :is(ul, ol) { margin-bottom: 0; padding-left: 20px; }
+    .knowledge-body :is(ul, ol):first-child { margin-top: 0; }
     .knowledge-body li + li { margin-top: 6px; }
     .knowledge-formulas > div { padding: 8px 0; border-bottom: 1px solid var(--line); }
     .knowledge-formulas > div:first-child { padding-top: 0; }
     .knowledge-formulas dt { font-weight: 700; }
     .knowledge-formulas dd { color: var(--muted); }
+    .knowledge-body table { font-size: 13px; }
+    .knowledge-body caption { margin-bottom: 4px; text-align: left; font-weight: 700; }
+    .knowledge-body a { color: #264435; }
     .knowledge-note { padding: 10px 12px; border-left: 3px solid var(--gold); border-radius: 0 6px 6px 0; background: #faf6ea; }
     .knowledge-note strong, .knowledge-edo strong { display: block; margin-bottom: 3px; }
+    .knowledge-delivery {
+      display: grid;
+      gap: 10px;
+      padding: 13px;
+      border: 1px solid #b6c4b8;
+      border-radius: 8px;
+      background: #f0f4ee;
+    }
+    .knowledge-delivery h4 { margin: 0; font-size: 15px; }
+    .knowledge-delivery fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .knowledge-delivery-total {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 12px;
+      padding-top: 9px;
+      border-top: 1px solid #b6c4b8;
+    }
+    .knowledge-delivery output { color: #263c32; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+    .knowledge-delivery .error { margin: 0; font-size: 13px; }
+    @media (max-width: 420px) {
+      .knowledge-delivery .fields { grid-template-columns: minmax(0, 1fr); }
+    }
     .knowledge-edo {
       display: flex;
       flex-wrap: wrap;
@@ -881,11 +909,26 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
             <h2 id="knowledge-heading">База знаний</h2>
             <p>Памятки по расчёту поставки и оформлению сделки.</p>
           </div>
-          <a class="knowledge-documents-link" href="#knowledge-documents">Документы ЦТР</a>
+          <nav class="knowledge-header-links" aria-label="Быстрые ссылки базы знаний">
+            <a id="knowledge-delivery-link" href="#knowledge-delivery-topic">Калькулятор доставки</a>
+            <a href="#knowledge-documents">Документы ЦТР</a>
+          </nav>
         </header>
         <div class="knowledge-grid">
           <section class="knowledge-group" aria-labelledby="knowledge-calculation">
             <h3 id="knowledge-calculation">Закупка и расчёт</h3>
+            <details>
+              <summary><span><strong>Что спросить у клиента</strong><small>Потребность, условия поставки и следующий шаг</small></span></summary>
+              <div class="knowledge-body">
+                <ul>
+                  <li><strong>Топливо.</strong> Марка, класс или сорт, требуемый стандарт и характеристики. Попросите ТЗ или паспорт привычной партии, если требования нужно уточнить.</li>
+                  <li><strong>Объём и срок.</strong> Литры или тонны, объём одного рейса, регулярная потребность, адрес и окно поставки.</li>
+                  <li><strong>Разгрузка.</strong> Свободная ёмкость, подъезд, пропуск, насос и длина рукава. Возможность прямой заправки техники согласуйте с логистом.</li>
+                  <li><strong>Оплата и согласование.</strong> Уточните, как клиент планирует платить и кто принимает решение. Договоритесь, когда вернётесь с расчётом.</li>
+                </ul>
+                <p class="knowledge-note">Если в ТЗ разные марки, сорта или классы, укажите, какие пункты расходятся, и запросите письменное подтверждение или уточнённую редакцию. До ответа отмечайте условия как предварительные.</p>
+              </div>
+            </details>
             <details>
               <summary><span><strong>Прайс и наличие</strong><small>Что проверить перед расчётом</small></span></summary>
               <div class="knowledge-body">
@@ -897,19 +940,101 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
               <div class="knowledge-body">
                 <p>Для бензина уточните АИ‑92 или АИ‑95 и экологический класс. Для ДТ уточните сорт или зимний класс, стандарт и требования к предельной температуре фильтруемости (ПТФ).</p>
                 <p>ДТ‑Л — летнее, ДТ‑Е — межсезонное, ДТ‑З — зимнее, ДТ‑А — арктическое. К5 обозначает экологический класс. Морозостойкость уточняйте по классу топлива и ПТФ в паспорте партии.</p>
-                <p>Паспорт качества описывает конкретную партию. Декларация соответствия подтверждает соответствие требованиям технического регламента.</p>
-                <p class="knowledge-note"><strong>Плотность для расчёта</strong>Используйте значение из паспорта партии. Для предварительного расчёта ДТ калькулятор подставляет 0,840 кг/л. Это значение можно изменить.</p>
+                <table>
+                  <caption>ПТФ дизельного топлива по ГОСТ 32511‑2013, °C, не выше</caption>
+                  <thead><tr><th scope="col">Топливо</th><th scope="col">Сорт или класс</th><th scope="col">ПТФ</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Летнее</th><td>A / B / C / D</td><td>+5 / 0 / −5 / −10</td></tr>
+                    <tr><th scope="row">Межсезонное</th><td>E / F</td><td>−15 / −20</td></tr>
+                    <tr><th scope="row">Зимнее</th><td>0 / 1 / 2 / 3</td><td>−20 / −26 / −32 / −38</td></tr>
+                    <tr><th scope="row">Арктическое</th><td>4</td><td>−44</td></tr>
+                  </tbody>
+                </table>
+                <p>ПТФ показывает фильтруемость в стандартном испытании. Перед обещанием работы техники на морозе сверьте требования к эксплуатации и паспорт партии. <a href="https://e-ecolog.ru/docs/JPyCoQ7ujDvE9eoLw1tcO/179" target="_blank" rel="noopener noreferrer">ГОСТ 32511‑2013, таблицы 2 и 3</a>.</p>
+                <p>Паспорт качества описывает конкретную партию. Декларация подтверждает соответствие техрегламенту. Если клиент просит «сертификат», уточните, какой документ ему нужен.</p>
+                <p class="knowledge-note"><strong>Плотность для расчёта</strong>Используйте значение из паспорта партии. Сверьте, при какой температуре указаны плотность и объём. Для предварительного расчёта ДТ калькулятор подставляет 0,840 кг/л. Это значение можно изменить.</p>
               </div>
             </details>
-            <details>
-              <summary><span><strong>Как считать доставку</strong><small>Стоимость рейса, километраж и тариф за тонну</small></span></summary>
+            <details id="knowledge-delivery-topic">
+              <summary><span><strong>Как считать доставку</strong><small>Калькулятор, стоимость рейса и требования к разгрузке</small></span></summary>
               <div class="knowledge-body">
+                <form class="knowledge-delivery" id="knowledge-delivery" aria-labelledby="knowledge-delivery-heading">
+                  <h4 id="knowledge-delivery-heading">Калькулятор доставки</h4>
+                  <div class="field">
+                    <label for="knowledge-delivery-mode">Способ расчёта</label>
+                    <select id="knowledge-delivery-mode">
+                      <option value="distance">По пробегу</option>
+                      <option value="tonne">По тарифу за тонну</option>
+                      <option value="liter">По тарифу за литр</option>
+                      <option value="fixed">Фиксированная цена рейса</option>
+                    </select>
+                  </div>
+                  <fieldset class="fields" data-delivery-mode="distance" aria-label="Расчёт по пробегу">
+                    <div class="field">
+                      <label for="knowledge-delivery-distance">Оплачиваемый пробег, км</label>
+                      <input id="knowledge-delivery-distance" name="distance" inputmode="decimal" autocomplete="off">
+                    </div>
+                    <div class="field">
+                      <label for="knowledge-delivery-km-rate">Тариф, ₽/км</label>
+                      <input id="knowledge-delivery-km-rate" name="rate" inputmode="decimal" autocomplete="off">
+                    </div>
+                  </fieldset>
+                  <fieldset class="fields" data-delivery-mode="tonne" aria-label="Расчёт по тарифу за тонну" hidden disabled>
+                    <div class="field">
+                      <label for="knowledge-delivery-quantity">Загрузка</label>
+                      <div class="with-unit">
+                        <input id="knowledge-delivery-quantity" name="quantity" inputmode="decimal" autocomplete="off" data-positive>
+                        <select id="knowledge-delivery-unit" aria-label="Единица загрузки">
+                          <option value="t">т</option>
+                          <option value="kg">кг</option>
+                          <option value="l">л</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="knowledge-delivery-tonne-rate">Тариф, ₽/т</label>
+                      <input id="knowledge-delivery-tonne-rate" name="tonneRate" inputmode="decimal" autocomplete="off">
+                    </div>
+                    <div class="field field-full" id="knowledge-delivery-density-field" hidden>
+                      <label for="knowledge-delivery-density">Плотность по паспорту, кг/л</label>
+                      <input id="knowledge-delivery-density" name="density" inputmode="decimal" autocomplete="off" placeholder="Например, 0,840" data-positive disabled>
+                    </div>
+                  </fieldset>
+                  <fieldset class="fields" data-delivery-mode="liter" aria-label="Расчёт по тарифу за литр" hidden disabled>
+                    <div class="field">
+                      <label for="knowledge-delivery-liters">Объём рейса, л</label>
+                      <input id="knowledge-delivery-liters" name="liters" inputmode="decimal" autocomplete="off" data-positive>
+                    </div>
+                    <div class="field">
+                      <label for="knowledge-delivery-liter-rate">Тариф, ₽/л</label>
+                      <input id="knowledge-delivery-liter-rate" name="literRate" inputmode="decimal" autocomplete="off">
+                    </div>
+                    <div class="field field-full">
+                      <label for="knowledge-delivery-minimum">Минимальный оплачиваемый объём, л</label>
+                      <input id="knowledge-delivery-minimum" name="minimum" inputmode="decimal" autocomplete="off" aria-describedby="knowledge-delivery-minimum-hint">
+                      <p class="hint" id="knowledge-delivery-minimum-hint">Укажите минимум, если его согласовали с перевозчиком.</p>
+                    </div>
+                  </fieldset>
+                  <fieldset data-delivery-mode="fixed" aria-label="Фиксированная цена рейса" hidden disabled>
+                    <div class="field">
+                      <label for="knowledge-delivery-fixed">Стоимость рейса, ₽</label>
+                      <input id="knowledge-delivery-fixed" name="fixed" inputmode="decimal" autocomplete="off">
+                    </div>
+                  </fieldset>
+                  <p class="error" id="knowledge-delivery-error" role="status" hidden></p>
+                  <div class="knowledge-delivery-total">
+                    <strong id="knowledge-delivery-total-label">Доставка за рейс</strong>
+                    <output id="knowledge-delivery-total" aria-labelledby="knowledge-delivery-total-label">—</output>
+                  </div>
+                </form>
                 <ul>
                   <li>Уточните адрес слива, объём, подъезд и требования к шлангу. Для разных точек налива рассчитайте каждый рейс отдельно.</li>
                   <li><strong>По километражу.</strong> Умножьте тариф на оплачиваемое расстояние. Уточните, считается ли обратный пробег.</li>
                   <li><strong>За рейс.</strong> Если стоимость известна, введите её целиком.</li>
                   <li><strong>За тонну.</strong> Умножьте ставку на массу партии. При ставке 8 000 ₽/т доставка 2 т стоит 16 000 ₽.</li>
+                  <li><strong>За литр.</strong> Умножьте ставку на оплачиваемый объём. Берите фактический объём или согласованный минимум, в зависимости от того, что больше.</li>
                 </ul>
+                <p>Перед расчётом подтвердите у логиста тариф и единицу, маршрут, вместимость машины или секции и условия оплаты простоя. Для нескольких машин сложите стоимость рейсов.</p>
                 <p class="knowledge-note"><strong>Небольшие партии</strong>Партии до 3 000 л включительно отгружаются только с Еганово или Мячково.</p>
               </div>
             </details>
@@ -925,6 +1050,18 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                 <p class="knowledge-note"><strong>Пример для 5 000 л ДТ</strong>При плотности 0,840 кг/л масса составляет 4,2 т. С закупкой по 114 000 ₽/т и доставкой за 14 000 ₽ себестоимость составит 492 800 ₽, или 98,56 ₽/л. С наценкой 5 ₽/л цена составит 103,56 ₽/л.</p>
               </div>
             </details>
+            <details>
+              <summary><span><strong>Как сравнивать цены</strong><small>Рубли за тонну, килограмм и литр</small></span></summary>
+              <div class="knowledge-body">
+                <p>Сравнивайте одну марку и объём на одну дату. Приведите предложения к общей единице цены, одинаковому учёту НДС, доставки и оплаты.</p>
+                <dl class="knowledge-formulas">
+                  <div><dt>Из ₽/т в ₽/кг</dt><dd>Цена за тонну ÷ 1 000</dd></div>
+                  <div><dt>Из ₽/т в ₽/л</dt><dd>Цена за тонну × плотность в кг/л ÷ 1 000</dd></div>
+                  <div><dt>Из ₽/л в ₽/т</dt><dd>Цена за литр × 1 000 ÷ плотность в кг/л</dd></div>
+                </dl>
+                <p class="knowledge-note"><strong>Учебный пример</strong>65 000 ₽/т при плотности 0,840 кг/л составляют 65 ₽/кг или 54,60 ₽/л без добавления доставки.</p>
+              </div>
+            </details>
           </section>
           <section class="knowledge-group" aria-labelledby="knowledge-sales">
             <h3 id="knowledge-sales">Продажа и документы</h3>
@@ -934,7 +1071,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                 <p>Если ставка задана за литр или килограмм в день, умножьте её на число оплачиваемых дней и количество топлива в той же единице.</p>
                 <p class="knowledge-note"><strong>Пример расходов на отсрочку</strong>0,04 ₽/л в день × 5 дней × 5 000 л = 1 000 ₽.</p>
                 <p><strong>Расчётная прибыль</strong> = сумма продажи − закупка − доставка − расходы на отсрочку.</p>
-                <p>Считайте все суммы на одной базе по НДС. Согласуйте срок и ставку до обещания отсрочки клиенту.</p>
+                <p>Считайте все суммы на одной базе по НДС. Согласуйте аванс и остаток, ставку, рабочие или календарные дни и событие, с которого отсчитываете срок оплаты. Ставка из примера служит для проверки расчёта.</p>
               </div>
             </details>
             <details>
@@ -943,7 +1080,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                 <ul>
                   <li><strong>Топливо и цена.</strong> Марка, объём, цена за литр или тонну, итог и срок действия цены.</li>
                   <li><strong>НДС и оплата.</strong> Ставка НДС, включён ли он в цену, условия оплаты.</li>
-                  <li><strong>Поставка.</strong> Условия и адрес доставки, требование заключить договор до поставки.</li>
+                  <li><strong>Поставка.</strong> Условия и адрес доставки, срок, количество рейсов и требование заключить договор до поставки. Если логистика ещё уточняется, отметьте, что стоимость топлива дана без доставки.</li>
                 </ul>
                 <p class="knowledge-note">Названия нефтебаз оставляйте во внутреннем расчёте.</p>
               </div>
@@ -954,9 +1091,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                 <ul>
                   <li><strong>Карточка контрагента.</strong> Полное название, ИНН, КПП, ОГРН, юридический и почтовый адреса, банковские реквизиты и контакты.</li>
                   <li><strong>Подписант.</strong> ФИО, должность и основание полномочий. При необходимости запросите доверенность или решение о назначении.</li>
-                  <li><strong>Документы ЦТР по запросу.</strong> Карточка компании, выписка ЕГРЮЛ, устав, документы о регистрации и полномочиях директора. Дополнительные документы согласуйте по списку покупателя.</li>
+                  <li><strong>Документы ЦТР по запросу.</strong> Карточка компании, свежая выписка ЕГРЮЛ, свидетельства ИНН и ОГРН, устав с зарегистрированными изменениями и документы о полномочиях директора.</li>
                   <li><strong>Спецификация.</strong> Марка, объём и единица измерения, цена и НДС, срок, адрес, условия доставки, приёмки и оплаты.</li>
                 </ul>
+                <p>Проверьте список покупателя и требования к заверению. Бухгалтерскую отчётность и выписку из сервиса оценки юрлиц предоставляйте по запросу после согласования.</p>
               </div>
             </details>
             <details>
@@ -971,7 +1109,27 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                 </div>
                 <p id="knowledge-edo-status" role="status"></p>
                 <p>Для обмена договором сверяйте юридическое лицо, ИНН, оператора и идентификатор в ЭДО. После отправки приглашения проверьте его статус.</p>
-                <p>Проверьте компанию и сделку по ИНН, телефону и почте. Закрепите в сделке актуальное КП, проект договора и ссылку на отправленное письмо.</p>
+                <p>Проверьте компанию и сделку по ИНН, телефону и почте. В Битрикс24 запишите контакт и его роль, марку, объём, адрес, дату поставки, требования к качеству и оплате. Закрепите актуальное КП, проект договора и ссылку на письмо. Поставьте следующее действие с датой.</p>
+              </div>
+            </details>
+            <details>
+              <summary><span><strong>Заявка на закупку и разногласия</strong><small>Анкета, согласие и правки к проекту договора</small></span></summary>
+              <div class="knowledge-body">
+                <ol>
+                  <li>Соберите пакет по извещению. Возьмите актуальную форму анкеты поставщика для своего типа организации и проверьте подписанта.</li>
+                  <li>Сверьте проект договора и приложения с расчётом. Проверьте стоимость и порядок оплаты, сроки поставки, документы, приёмку и неустойку.</li>
+                  <li>Заполните форму согласия по правилам закупки. Если допускаются разногласия, укажите точный номер пункта, предлагаемую редакцию и обоснование. Согласованные правки проверьте в финальном договоре.</li>
+                </ol>
+              </div>
+            </details>
+            <details>
+              <summary><span><strong>Отгрузка и приёмка</strong><small>Сверка партии, УПД и действия при расхождениях</small></span></summary>
+              <div class="knowledge-body">
+                <ul>
+                  <li><strong>До рейса.</strong> Сверьте подписанную спецификацию, марку и паспорт партии, объём, адрес, окно поставки и контакт принимающей стороны.</li>
+                  <li><strong>Документы.</strong> Уточните по договору, какие документы нужны на рейс. Проверьте паспорт качества, УПД или комплект отгрузочных документов, транспортную накладную и доверенность получателя, если она требуется. Сверьте номера договора и спецификации и единицы измерения.</li>
+                  <li><strong>Расхождение при приёмке.</strong> Зафиксируйте факт документом по форме договора, сохраните подтверждения и уведомите ответственную сторону в срок, установленный договором.</li>
+                </ul>
               </div>
             </details>
           </section>
@@ -1106,8 +1264,47 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       return { t: kilograms / 1000, kg: kilograms, l: kilograms / density };
     }
 
+    function deliveryCost(mode, {fixed, distance, rate, tonneRate, tonnes, liters, literRate, minimum}) {
+      if (mode === 'fixed') return fixed;
+      if (mode === 'tonne') return tonneRate * tonnes;
+      if (mode === 'liter') return Math.max(liters, minimum) * literRate;
+      return distance * rate;
+    }
+
     function showAmount(id, value, suffix = '') {
       byId(id).textContent = Number.isFinite(value) ? formatter.format(value) + suffix : '—';
+    }
+
+    function updateKnowledgeDelivery() {
+      const deliveryForm = byId('knowledge-delivery');
+      const mode = byId('knowledge-delivery-mode').value;
+      const unit = byId('knowledge-delivery-unit').value;
+      for (const fields of deliveryForm.querySelectorAll('[data-delivery-mode]')) {
+        const inactive = fields.dataset.deliveryMode !== mode;
+        fields.disabled = inactive;
+        fields.hidden = inactive;
+      }
+      const needsDensity = mode === 'tonne' && unit === 'l';
+      byId('knowledge-delivery-density-field').hidden = !needsDensity;
+      byId('knowledge-delivery-density').disabled = !needsDensity;
+
+      const amounts = {};
+      let hasInvalidInput = false;
+      for (const field of deliveryForm.querySelectorAll('input')) {
+        const raw = field.value.trim();
+        const value = raw === '' && field.name === 'minimum' ? 0 : parseNumber(raw);
+        const invalid = !field.matches(':disabled') && raw !== '' &&
+          (!Number.isFinite(value) || (field.hasAttribute('data-positive') && value <= 0));
+        field.setAttribute('aria-invalid', String(invalid));
+        amounts[field.name] = invalid ? NaN : value;
+        hasInvalidInput ||= invalid;
+      }
+      amounts.tonnes = unitsPerLoad(amounts.quantity, unit, amounts.density).t;
+      const cost = deliveryCost(mode, amounts);
+      const error = byId('knowledge-delivery-error');
+      error.textContent = hasInvalidInput ? 'Проверьте значения в выделенных полях.' : '';
+      error.hidden = !hasInvalidInput;
+      showAmount('knowledge-delivery-total', cost, ' ₽');
     }
 
     function calculate() {
@@ -1135,8 +1332,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       byId('distance-field').hidden = !distanceFreight;
       byId('rate-field').hidden = !distanceFreight;
       byId('freight-tonne-field').hidden = !tonneFreight;
-      const freight = fixedFreight ? inputs['freight-fixed']
-        : tonneFreight ? inputs['freight-tonne'] * load.t : distance * rate;
+      const freight = deliveryCost(fixedFreight ? 'fixed' : freightMode, {
+        fixed: inputs['freight-fixed'], distance, rate, tonneRate: inputs['freight-tonne'], tonnes: load.t
+      });
       const fuel = load[priceUnit] * price;
       const subtotal = freight + fuel;
 
@@ -1645,12 +1843,22 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         }
       });
     }
-    if (location.hash === '#knowledge-documents') {
+    const deliveryTopic = byId('knowledge-delivery-topic');
+    byId('knowledge-delivery-link').addEventListener('click', () => { deliveryTopic.open = true; });
+    const knowledgeTarget = [deliveryTopic, byId('knowledge-documents')].find(
+      target => location.hash === '#' + target.id
+    );
+    if (knowledgeTarget) {
       viewButtons.find(button => button.dataset.view === 'knowledge-view').click();
-      requestAnimationFrame(() => byId('knowledge-documents').scrollIntoView());
+      if (knowledgeTarget === deliveryTopic) deliveryTopic.open = true;
+      requestAnimationFrame(() => knowledgeTarget.scrollIntoView());
     }
 
     const form = byId('calculator');
+    const knowledgeDelivery = byId('knowledge-delivery');
+    knowledgeDelivery.addEventListener('submit', event => event.preventDefault());
+    knowledgeDelivery.addEventListener('input', updateKnowledgeDelivery);
+    updateKnowledgeDelivery();
     byId('knowledge-copy-edo').addEventListener('click', async () => {
       const code = byId('knowledge-edo-id');
       const status = byId('knowledge-edo-status');
