@@ -251,12 +251,12 @@
     .knowledge-documents-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: min-content 1fr;
+      grid-template-rows: min-content min-content 1fr;
       align-items: start;
       gap: 16px 24px;
       margin-top: 18px;
     }
-    .knowledge-documents-grid > section:last-child { grid-column: 2; grid-row: 1 / span 2; }
+    .knowledge-documents-grid > section:last-child { grid-column: 2; grid-row: 1 / span 3; }
     .knowledge-documents h4 { margin: 0 0 8px; font-size: 15px; }
     .knowledge-documents ul {
       margin: 0;
@@ -276,6 +276,7 @@
       line-height: 1.4;
     }
     .knowledge-documents li + li { border-top: 1px solid var(--line); }
+    .knowledge-documents li small { display: block; color: var(--muted); font-size: 12px; }
     .knowledge-documents li a {
       display: inline-flex;
       align-items: center;
@@ -1173,6 +1174,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                 <li>
                   <span>Решение о продлении полномочий директора, 2024</span>
                   <a href="https://drive.google.com/uc?export=download&amp;id=13TY_sxhW0_E6gblOnuRLpKtIGiF8UBdR" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Решение о продлении полномочий директора, 2024">Скачать PDF</a>
+                </li>
+              </ul>
+            </section>
+            <section aria-labelledby="knowledge-docs-logistics">
+              <h4 id="knowledge-docs-logistics">Логистика</h4>
+              <ul>
+                <li>
+                  <span>Расчёт логистики за апрель 2025 года <small>Архивная таблица тарифов</small></span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=1YwaR2XHMjUhI-28R1ZACHV7ID_bOxjet" target="_blank" rel="noopener noreferrer" aria-label="Скачать Excel: Расчёт логистики за апрель 2025 года">Скачать Excel</a>
                 </li>
               </ul>
             </section>
