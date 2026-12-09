@@ -569,6 +569,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                     <label for="margin-percent">Маржа от цены продажи, % <span class="required-mark" id="margin-percent-required" aria-hidden="true" hidden>*</span></label>
                     <input id="margin-percent" inputmode="decimal" autocomplete="off">
                   </div>
+                  <div class="field field-full">
+                    <label for="quote-margin-target">Куда включить наценку</label>
+                    <select id="quote-margin-target" aria-describedby="margin-target-hint">
+                      <option value="fuel">В цену топлива</option>
+                      <option value="delivery">В стоимость доставки</option>
+                    </select>
+                    <p class="hint" id="margin-target-hint">Общая цена и прибыль не меняются. При наценке в доставке КП по умолчанию покажет топливо и доставку раздельно.</p>
+                  </div>
                 </div>
                 <details class="credit">
                   <summary>Отсрочка и НДС</summary>
@@ -645,6 +653,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
               <div><dt>Цена клиенту за рейс с отсрочкой</dt><dd id="sale-total">—</dd></div>
               <div><dt>Себестоимость с отсрочкой</dt><dd id="total">—</dd></div>
             </dl>
+            <section id="client-price-breakdown" aria-labelledby="client-price-heading">
+              <h3 id="client-price-heading">Что назвать клиенту при предоплате</h3>
+              <dl class="cost-strip" id="client-price-parts">
+                <div><dt>Топливо отдельно</dt><dd id="client-fuel-unit">—</dd></div>
+                <div><dt>Доставка за весь объём</dt><dd id="client-freight-total">—</dd></div>
+                <div><dt>Вместе с доставкой</dt><dd id="client-prepaid-total">—</dd></div>
+              </dl>
+              <p class="hint" id="client-price-breakdown-note"></p>
+            </section>
             <dl class="key-metrics" aria-label="Показатели сделки">
               <div><dt>Продажа минус закупка</dt><dd id="sheet-margin-per-l">—</dd><dd id="sheet-margin-per-kg">—</dd></div>
               <div><dt>% Маржи</dt><dd id="sheet-margin-percent">—</dd></div>
@@ -790,13 +807,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                 <option value="split">Топливо и доставка раздельно</option>
               </select>
             </div>
-            <div class="field" id="quote-margin-target-field" hidden>
-              <label for="quote-margin-target">Куда включить маржу</label>
-              <select id="quote-margin-target">
-                <option value="fuel">В цену топлива</option>
-                <option value="delivery">В стоимость доставки</option>
-              </select>
-            </div>
+            <p class="hint field-full" id="quote-margin-allocation" hidden></p>
             <div class="field">
               <label for="quote-alternate" id="quote-alternate-label">Второй объём</label>
               <input id="quote-alternate" inputmode="decimal" autocomplete="off" aria-describedby="quote-alternate-hint">
@@ -887,7 +898,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
             </tbody>
           </table>
           <table id="quote-split-table" aria-label="Раздельные цены на топливо и доставку" hidden>
-            <thead><tr><th scope="col">Оплата и объём</th><th scope="col">Топливо, ₽/л</th><th scope="col">Топливо, ₽/т</th><th scope="col">Доставка, ₽</th></tr></thead>
+            <thead><tr><th scope="col">Оплата и объём</th><th scope="col">Топливо, ₽</th><th scope="col">Доставка, ₽</th><th scope="col" id="quote-split-credit-title" hidden>Отсрочка, ₽</th><th scope="col">Итого, ₽</th></tr></thead>
             <tbody id="quote-split-rows"></tbody>
           </table>
           <p id="quote-vat-out" hidden></p>
@@ -1457,6 +1468,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         derivedField.value = ready && Number.isFinite(derived) ? formatter.format(derived) : '';
       }
       updateCalculationResults({ready, load, fuel, freight, subtotal, creditCost, saleBefore, saleTotal, total, vatRate, validDensity, quantityUnit});
+      if (ready) updateClientPriceBreakdown({load, quantityUnit, fuel, freight, saleBefore});
 
       sheetValues = {
         ready, load, quantityUnit, price, priceUnit, density: validDensity ? density : NaN,
@@ -1467,11 +1479,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         creditDays, annual, fuelName};
       byId('quote-days-field').hidden = annual || !(creditDays > 0);
       updateQuoteUnitLabel();
-      byId('quote-hint').textContent = ready
-        ? (byId('quote-price-layout').value === 'split' ? 'В КП будут цена топлива за литр и тонну и стоимость доставки за весь объём.'
-          : 'Итог в КП считается по цене за единицу, округлённой до копеек.')
-        : 'Заполните обязательные поля во вкладке «Расчёт».';
-      if (quoteRequested) updateQuote();
+      refreshQuoteForm();
     }
 
     function updateCalculationResults({ready, load, fuel, freight, subtotal, creditCost, saleBefore, saleTotal, total, vatRate, validDensity, quantityUnit}) {
@@ -1689,14 +1697,44 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       byId('quote-alternate-label').textContent = 'Второй объём, ' + unitLabels[selectedQuoteUnit()];
     }
 
-    function splitQuotePrices({prepaid, billed, volumeRatio, recalculate, marginInDelivery, values}) {
+    const quoteUnitPrice = new Intl.NumberFormat('ru-RU', {minimumFractionDigits: 2, maximumFractionDigits: 8});
+    const money = value => Number(value.toFixed(2));
+    const marginGoesToDelivery = () => byId('quote-margin-target').value === 'delivery';
+
+    function splitQuotePrices({prepaid, volumeRatio = 1, recalculate = false, values}) {
       const deliveryCost = recalculate
         ? values.fixedTripFreight + (values.freight - values.fixedTripFreight) * volumeRatio
         : values.freight * volumeRatio;
       const fuelCost = values.fuel * volumeRatio;
-      const margin = prepaid - fuelCost - deliveryCost;
-      const delivery = Number((deliveryCost + (marginInDelivery ? margin : 0)).toFixed(2));
-      return {delivery, fuel: Number((billed - delivery).toFixed(2))};
+      const inDelivery = marginGoesToDelivery();
+      const fuel = inDelivery ? money(fuelCost) : money(prepaid - money(deliveryCost));
+      const delivery = money(prepaid - fuel);
+      return {delivery, fuel, valid: Number.isFinite(fuel) && fuel > 0 && delivery >= 0};
+    }
+
+    function customerFuelRate(parts, load, unit, ratio = 1, exactPurchase = NaN) {
+      const amount = load[unit] * ratio;
+      if (!(amount > 0) || !Number.isFinite(amount)) return '';
+      const rate = Number.isFinite(exactPurchase) ? exactPurchase : parts.fuel / amount;
+      const displayed = Number(rate.toFixed(8));
+      const prefix = Math.abs(displayed - rate) > 1e-10 ? '≈ ' : '';
+      return prefix + quoteUnitPrice.format(rate) + ' ₽/' + unitLabels[unit];
+    }
+
+    function updateClientPriceBreakdown({load, quantityUnit, fuel, freight, saleBefore}) {
+      const parts = splitQuotePrices({prepaid: saleBefore, values: {fuel, freight}});
+      const inDelivery = marginGoesToDelivery();
+      byId('client-price-parts').hidden = !parts.valid;
+      const note = byId('client-price-breakdown-note');
+      if (!parts.valid) {
+        note.textContent = 'При таком распределении цена топлива или доставки некорректна. Проверьте цену продажи или выберите другое распределение.';
+        return;
+      }
+      const unit = Number.isFinite(load.l) ? 'l' : quantityUnit;
+      byId('client-fuel-unit').textContent = customerFuelRate(parts, load, unit, 1, inDelivery ? fuel / load[unit] : NaN);
+      showAmount('client-freight-total', parts.delivery, ' ₽');
+      showAmount('client-prepaid-total', saleBefore, ' ₽');
+      note.textContent = inDelivery ? 'Топливо без наценки, наценка включена в доставку.' : 'Наценка включена в топливо, доставка показана по себестоимости.';
     }
 
     function updateQuote() {
@@ -1712,7 +1750,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         || (byId('fuel-type').value === 'custom' ? '' : fuelName);
       const deferred = creditDays > 0;
       const split = byId('quote-price-layout').value === 'split';
-      const marginInDelivery = byId('quote-margin-target').value === 'delivery';
       const recalculate = byId('alt-mode').value === 'recalc';
       const values = sheetValues;
       const cashPrice = Number((saleBefore / amount).toFixed(2));
@@ -1734,9 +1771,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         error = 'Укажите второй объём больше нуля и отличный от первого.';
       }
       else if (!client || !fuel) error = 'Укажите клиента и марку топлива.';
-      else if (split && (!(load.l > 0) || !(load.t > 0))) {
-        error = 'Укажите плотность во вкладке «Расчёт», чтобы показать цену за литр и тонну.';
-      }
 
       const splitRows = [];
       if (split && !error) {
@@ -1744,26 +1778,31 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         for (const [index, qty] of volumes.entries()) {
           const isAlternate = index > 0;
           const volumeRatio = qty / volume;
-          const prepaid = Number(((isAlternate ? alternatePrice(cashPrice, false) : cashPrice) * qty).toFixed(2));
+          const prepaid = isAlternate ? money(alternatePrice(cashPrice, false) * qty) : saleBefore;
           const paymentOptions = [['100% предоплата', prepaid]];
           if (deferred) {
-            const bill = (isAlternate ? alternatePrice(deferredPrice, true) : deferredPrice) * qty;
-            paymentOptions.push([terms, Number(bill.toFixed(2))]);
+            const bill = isAlternate ? money(alternatePrice(deferredPrice, true) * qty) : saleTotal;
+            paymentOptions.push([terms, bill]);
           }
+          const parts = splitQuotePrices({prepaid, volumeRatio, recalculate: isAlternate && recalculate, values});
+          if (!parts.valid) {
+            error = 'При таком распределении цена топлива или доставки некорректна. Проверьте цену продажи или выберите другое распределение наценки.';
+            break;
+          }
+          const rateUnits = load.l > 0 && load.t > 0 ? ['l', 't'] : [unit];
+          const rate = rateUnits.map(rateUnit =>
+            customerFuelRate(parts, load, rateUnit, volumeRatio,
+              marginGoesToDelivery() ? values.fuel / load[rateUnit] : NaN)
+          ).filter(Boolean).join(' · ');
           for (const [label, billed] of paymentOptions) {
-            const parts = splitQuotePrices({prepaid, billed, volumeRatio, recalculate: isAlternate && recalculate, marginInDelivery, values});
-            if (parts.delivery < 0 || parts.fuel <= 0) {
-              error = 'При таком распределении цена топлива или доставки некорректна. Проверьте цену продажи или выберите другое распределение маржи.';
-              break;
-            }
             splitRows.push([
               label + ' · ' + quoteQuantity.format(qty) + ' ' + unitLabels[unit],
-              formatter.format(parts.fuel / (load.l * volumeRatio)),
-              formatter.format(parts.fuel / (load.t * volumeRatio)),
-              formatter.format(parts.delivery)
+              formatter.format(parts.fuel) + (rate ? ' · ' + rate : ''),
+              formatter.format(parts.delivery),
+              deferred ? formatter.format(money(billed - prepaid)) : '',
+              formatter.format(billed)
             ]);
           }
-          if (error) break;
         }
       }
 
@@ -1789,11 +1828,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       for (const id of ['quote-alt-title', 'quote-alt-cash', 'quote-alt-deferred']) byId(id).hidden = !twoVolumes;
       byId('quote-combined-table').hidden = split;
       byId('quote-split-table').hidden = !split;
+      byId('quote-split-credit-title').hidden = !deferred;
       byId('quote-split-rows').replaceChildren(...splitRows.map(cells => {
         const row = document.createElement('tr');
         for (const [index, content] of cells.entries()) {
           const cell = document.createElement(index === 0 ? 'th' : 'td');
           if (index === 0) cell.scope = 'row';
+          if (index === 3) cell.hidden = !deferred;
           cell.textContent = content;
           row.append(cell);
         }
@@ -1888,6 +1929,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     for (const [id, source] of [['markup-value', 'markup'], ['sale-price', 'price']]) {
       byId(id).addEventListener('input', () => { byId('sale-mode').value = source; });
     }
+    byId('quote-margin-target').addEventListener('change', () => {
+      if (marginGoesToDelivery()) byId('quote-price-layout').value = 'split';
+    });
     form.addEventListener('submit', event => event.preventDefault());
     form.addEventListener('input', calculate);
     form.addEventListener('change', calculate);
@@ -1903,9 +1947,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     function refreshQuoteForm() {
       byId('quote-bank-field').hidden = !byId('quote-include-bank').checked;
       const split = byId('quote-price-layout').value === 'split';
-      byId('quote-margin-target-field').hidden = !split;
+      const allocation = byId('quote-margin-allocation');
+      allocation.hidden = !split;
+      allocation.textContent = marginGoesToDelivery()
+        ? 'Наценка в доставке. Изменить можно во вкладке «Расчёт».'
+        : 'Наценка в топливе. Изменить можно во вкладке «Расчёт».';
       byId('quote-hint').textContent = Number.isFinite(quotePrices?.saleBefore)
-        ? (split ? 'В КП будут цена топлива за литр и тонну и стоимость доставки за весь объём.'
+        ? (split ? 'В КП отдельно показаны топливо, доставка и стоимость отсрочки, если она есть.'
           : 'Итог в КП считается по цене за единицу, округлённой до копеек.')
         : 'Заполните обязательные поля во вкладке «Расчёт».';
       updateQuoteUnitLabel();
