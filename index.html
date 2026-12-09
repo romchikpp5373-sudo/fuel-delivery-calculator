@@ -409,6 +409,7 @@ h1,h2 {letter-spacing:-.035em}
 #feed-refresh {background:none;border:none;text-decoration:underline;font:inherit;color:inherit;cursor:pointer}
 #applied-info:empty {display:none}
 #price-picker,#price-picker select,.input-block,.panel,.field {min-width:0}
+.without-delivery :is(#freight-fixed-field,#freight-options,details:has(#extra-cost),details:has(#quote-margin-target),.field:has(> #quote-delivery),.field:has(> #quote-price-layout),.field:has(> #other-freight),dt:has(+ #client-freight-total),#client-freight-total) {display:none}
 #pick-use:disabled {opacity:.55}
 .quick {background:#263c32;border-radius:10px;align-items:center}
 .quick strong:first-child {font-size:clamp(16px,1.6vw,24px);color:#fff0c5}
@@ -470,6 +471,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                         <option value="l" selected>л</option>
                       </select>
                     </div>
+                  </div>
+                  <div class="field field-full">
+                    <label for="shipping-choice">Условия расчёта</label>
+                    <select id="shipping-choice"><option value="included">С доставкой</option><option value="excluded">Без доставки</option></select>
                   </div>
                   <div id="freight-fixed-field" class="field field-full">
                     <label for="freight-fixed">Доставка за рейс, ₽ <span class="required-mark" id="freight-fixed-required" aria-hidden="true" hidden>*</span></label>
@@ -587,7 +592,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                     </div>
                   </div>
                   <div id="sale-price-liter-field" class="field" hidden>
-                    <label for="sale-price-liter">Цена с доставкой без отсрочки, ₽/л <span class="required-mark" id="sale-price-liter-required" aria-hidden="true" hidden>*</span></label>
+                    <label for="sale-price-liter">Цена без отсрочки, ₽/л <span class="required-mark" id="sale-price-liter-required" aria-hidden="true" hidden>*</span></label>
                     <input id="sale-price-liter" inputmode="decimal" autocomplete="off">
                   </div>
                   <div id="margin-percent-field" class="field" hidden>
@@ -699,7 +704,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
               <dl class="cost-strip" id="client-price-parts">
                 <div><dt>Топливо отдельно</dt><dd id="client-fuel-unit">—</dd></div>
                 <div><dt>Доставка за весь объём</dt><dd id="client-freight-total">—</dd></div>
-                <div><dt>Вместе с доставкой</dt><dd id="client-prepaid-total">—</dd></div>
+                <div><dt>Итого при предоплате</dt><dd id="client-prepaid-total">—</dd></div>
               </dl>
               <p class="hint" id="client-price-breakdown-note"></p>
             </section>
@@ -723,7 +728,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
               <dl class="breakdown"><div><dt>Стоимость для клиента без доставки, за партию</dt><dd id="pickup-total">—</dd></div></dl>
               <p class="hint">Без доставки — цена продажи при предоплате за вычетом стоимости рейса. Наценка в рублях сохраняется.</p>
               <table aria-label="Цена продажи и прибыль за единицу">
-                <thead><tr><th scope="col">Ед.</th><th scope="col">Без доставки</th><th scope="col">С доставкой без отсрочки</th><th scope="col">С отсрочкой</th><th scope="col">Прибыль за ед.</th></tr></thead>
+                <thead><tr><th scope="col">Ед.</th><th scope="col">Без доставки</th><th scope="col">Цена при предоплате</th><th scope="col">С отсрочкой</th><th scope="col">Прибыль за ед.</th></tr></thead>
                 <tbody>
                   <tr><th scope="row">₽/л</th><td id="pickup-l">—</td><td id="sale-before-l">—</td><td id="sale-after-l">—</td><td id="sale-margin-l">—</td></tr>
                   <tr><th scope="row">₽/кг</th><td id="pickup-kg">—</td><td id="sale-before-kg">—</td><td id="sale-after-kg">—</td><td id="sale-margin-kg">—</td></tr>
@@ -1457,7 +1462,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       const rows = byId('compare-rows');
       rows.replaceChildren();
       byId('compare-terms').textContent = !literReady ? 'Укажите плотность для сравнения в литрах.' :
-        'Один объём, адрес и цена продажи. Доплаты одинаковы для обеих баз.' +
+        (excludesFreight() ? 'Один объём и цена продажи, без доставки.' : 'Один объём, адрес и цена продажи. Доплаты одинаковы для обеих баз.') +
         (liters <= 3000 ? ' При объёме до 3 000 л включительно сравнивайте Еганово и Мячково.' : '');
       if (!literReady) return;
       function addSupply(name, fuel, freight, credit) {
@@ -1466,7 +1471,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       }
       addSupply(byId('export-supplier').value || 'Текущая база', v.fuel, v.freight, v.creditCost);
       const alternate = parseNumber(byId('other-price').value);
-      const delivery = parseNumber(byId('other-freight').value);
+      const delivery = excludesFreight() ? 0 : parseNumber(byId('other-freight').value);
       if (!(alternate > 0) || !Number.isFinite(delivery)) return;
       const freight = delivery + v.extra;
       const fuel = alternate * liters;
@@ -1542,7 +1547,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         unit: unitLabels[unit], unitCode: unit, unitPrice: money(v.saleTotal / v.load[unit]),
         price: Number.isFinite(v.load.l) ? v.saleTotal / v.load.l : null,
         cash: Number.isFinite(v.load.l) ? v.saleBefore / v.load.l : null,
-        purchase: v.fuel, freight: v.freight, extra: v.extra, note: byId('extra-note').value,
+        purchase: v.fuel, freight: v.freight, extra: v.extra, note: excludesFreight() ? 'Без доставки' : byId('extra-note').value,
         profit: (v.saleTotal - v.fuel - v.freight - v.creditCost) / (1 + v.vatRate / 100),
         quote: byId('quote-sheet').innerText
       };
@@ -1566,6 +1571,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       if (!event.key || event.key.startsWith(historyPrefix)) renderHistory();
     });
 
+    const excludesFreight = () => byId('shipping-choice').value === 'excluded';
+
     function calculate() {
       const customFuel = byId('fuel-type').value === 'custom';
       byId('fuel-custom-field').hidden = !customFuel;
@@ -1585,14 +1592,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       const validDensity = Number.isFinite(density) && density > 0;
       const load = unitsPerLoad(quantity, quantityUnit, validDensity ? density : NaN);
       const freightMode = byId('freight-mode').value;
-      const fixedFreight = raw['freight-fixed'] !== '' || freightMode === 'fixed';
-      const distanceFreight = !fixedFreight && freightMode === 'distance';
-      const tonneFreight = !fixedFreight && freightMode === 'tonne';
+      const excluded = excludesFreight();
+      document.body.classList.toggle('without-delivery', excluded);
+      const fixedFreight = !excluded && (raw['freight-fixed'] !== '' || freightMode === 'fixed');
+      const distanceFreight = !excluded && !fixedFreight && freightMode === 'distance';
+      const tonneFreight = !excluded && !fixedFreight && freightMode === 'tonne';
       byId('distance-field').hidden = !distanceFreight;
       byId('rate-field').hidden = !distanceFreight;
       byId('freight-tonne-field').hidden = !tonneFreight;
-      const extra = byId('extra-cost').value.trim() ? parseNumber(byId('extra-cost').value) : 0;
-      const freight = extra + deliveryCost(fixedFreight ? 'fixed' : freightMode, {
+      const extra = !excluded && byId('extra-cost').value.trim() ? parseNumber(byId('extra-cost').value) : 0;
+      const freight = excluded ? 0 : extra + deliveryCost(fixedFreight ? 'fixed' : freightMode, {
         fixed: inputs['freight-fixed'], distance, rate, tonneRate: inputs['freight-tonne'], tonnes: load.t
       });
       const fuel = load[priceUnit] * price;
@@ -1632,15 +1641,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       byId('sale-price-liter-field').hidden = !literMode;
       byId('margin-percent-field').hidden = !percentMode;
       byId('sale-hint').textContent = targetMode ? 'Цена за единицу КП округляется вверх, чтобы сохранить прибыль после всех расходов.' : percentMode
-        ? 'Цена без отсрочки = себестоимость с доставкой ÷ (1 − маржа / 100).'
-        : literMode ? 'Введите цену с доставкой за литр. Отсрочка прибавляется отдельно.'
+        ? 'Цена без отсрочки = себестоимость ÷ (1 − маржа / 100).'
+        : literMode ? 'Введите цену за литр на выбранных условиях. Отсрочка прибавляется отдельно.'
           : 'Измените наценку или цену. Второе поле пересчитается автоматически.';
 
       const vatRate = raw['vat-rate'] ? inputs['vat-rate'] : 0;
       const required = new Map([['quantity', 'объём'], ['price', 'закупочная цена']]);
       if (fixedFreight) required.set('freight-fixed', 'стоимость доставки');
       else if (tonneFreight) required.set('freight-tonne', 'тариф доставки за тонну');
-      else {
+      else if (distanceFreight) {
         required.set('distance', 'пробег');
         required.set('rate', 'тариф доставки');
       }
@@ -1742,6 +1751,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       showAmount('sheet-margin-per-kg', difference / load.kg, ' ₽/кг');
       showAmount('sheet-margin-percent', difference / saleTotal * 100, ' %');
       byId('quick-price').textContent = Number.isFinite(saleTotal/load.l) ? formatter.format(saleTotal/load.l)+' ₽/л клиенту' : formatter.format(saleTotal/load.kg)+' ₽/кг клиенту';
+      if (excludesFreight()) byId('quick-price').textContent += ' без доставки';
       byId('quick-profit').textContent = (netProfit < 0 ? 'Убыток ' : 'Прибыль ') + formatter.format(Math.abs(netProfit)) + ' ₽ без НДС';
       showAmount('sale-profit', netProfit, ' ₽');
       const pickupTotal = saleBefore - freight;
@@ -1912,6 +1922,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       formula('R', 'IF(' + totals + ';' + difference + '/' + quantity + ';"")');
       formula('S', 'IF(AND(' + totals + ';' + num('Q') + '<>0);' + difference + '/' + num('Q') + ';"")');
       formula('T', 'IF(' + totals + ';(' + difference + '-' + num('K') + '-' + num('N') + ')*100/' + journalNumber.format(100 + vatRate) + ';"")');
+      if (roman && excludesFreight()) put('V', 'Без доставки');
       if (roman && sheetValues.extra) put('V', 'В доставке доплата ' + formatter.format(sheetValues.extra) + ' ₽ ' + byId('extra-note').value);
       if (roman) put('W', byId('export-crm').value);
       if (roman && byId('export-version').value) {
@@ -1955,7 +1966,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 
     const quoteUnitPrice = new Intl.NumberFormat('ru-RU', {minimumFractionDigits: 2, maximumFractionDigits: 8});
     const money = value => Number(value.toFixed(2));
-    const marginGoesToDelivery = () => byId('quote-margin-target').value === 'delivery';
+    const marginGoesToDelivery = () => !excludesFreight() && byId('quote-margin-target').value === 'delivery';
 
     function splitQuotePrices({prepaid, volumeRatio = 1, recalculate = false, values}) {
       const deliveryCost = recalculate
@@ -1990,7 +2001,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       byId('client-fuel-unit').textContent = customerFuelRate(parts, load, unit, 1, inDelivery ? fuel / load[unit] : NaN);
       showAmount('client-freight-total', parts.delivery, ' ₽');
       showAmount('client-prepaid-total', saleBefore, ' ₽');
-      note.textContent = inDelivery ? 'Топливо без наценки, наценка включена в доставку.' : 'Наценка включена в топливо, доставка показана по себестоимости.';
+      note.textContent = excludesFreight() ? 'Цена указана без учёта доставки.' : inDelivery ? 'Топливо без наценки, наценка включена в доставку.' : 'Наценка включена в топливо, доставка показана по себестоимости.';
     }
 
     function updateQuote() {
@@ -2005,7 +2016,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       const fuel = byId('quote-fuel').value.trim()
         || (byId('fuel-type').value === 'custom' ? '' : fuelName);
       const deferred = creditDays > 0;
-      const split = byId('quote-price-layout').value === 'split';
+      const split = !excludesFreight() && byId('quote-price-layout').value === 'split';
       const recalculate = byId('alt-mode').value === 'recalc';
       const values = sheetValues;
       const cashPrice = Number((saleBefore / amount).toFixed(2));
@@ -2110,7 +2121,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         showAmount('quote-deferred-total', deferredPrice * volume, ' ₽');
         if (twoVolumes) alternateCell('quote-alt-deferred', deferredPrice, true);
       }
-      const delivery = byId('quote-delivery').value.trim();
+      const delivery = excludesFreight() ? 'Стоимость указана без учёта доставки.' : byId('quote-delivery').value.trim();
       const deliveryDate = quoteDate(byId('quote-delivery-date').value);
       const validDate = quoteDate(byId('quote-valid-date').value);
       byId('quote-delivery-section').hidden = !(delivery || deliveryDate || validDate);
@@ -2203,7 +2214,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     quoteForm.addEventListener('submit', event => { event.preventDefault(); previewQuote(); });
     function refreshQuoteForm() {
       byId('quote-bank-field').hidden = !byId('quote-include-bank').checked;
-      const split = byId('quote-price-layout').value === 'split';
+      const split = !excludesFreight() && byId('quote-price-layout').value === 'split';
       const allocation = byId('quote-margin-allocation');
       allocation.hidden = !split;
       allocation.textContent = marginGoesToDelivery()
