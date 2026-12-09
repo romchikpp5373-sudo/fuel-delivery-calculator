@@ -94,6 +94,110 @@
     #quote-include-bank { display: inline-block; min-height: auto; width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--ink); }
     .quote-requisites { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); break-inside: avoid; }
     .quote-requisites h3 { margin: 0; font-size: 16px; }
+    #knowledge-view {
+      max-width: 1200px;
+      margin-inline: auto;
+      padding: 0;
+      overflow: hidden;
+    }
+    .knowledge-header {
+      padding: clamp(20px, 3vw, 36px);
+      background: #263c32;
+      color: #fff;
+      border-bottom: 3px solid var(--gold);
+    }
+    .knowledge-header h2 { margin-bottom: 7px; font-size: clamp(26px, 3vw, 36px); }
+    .knowledge-header p { color: #e0e8df; font-size: 15px; line-height: 1.5; }
+    .knowledge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: clamp(18px, 3vw, 32px);
+      padding: clamp(14px, 3vw, 32px);
+    }
+    .knowledge-group { min-width: 0; }
+    .knowledge-group h3 { margin-bottom: 12px; font-size: 18px; }
+    .knowledge-group details {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--white);
+    }
+    .knowledge-group details + details { margin-top: 8px; }
+    .knowledge-group details[open] { border-color: #b6c4b8; }
+    .knowledge-group summary {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 28px;
+      align-items: center;
+      gap: 12px;
+      min-height: 65px;
+      padding: 11px 13px;
+      border-radius: 9px;
+      list-style: none;
+      cursor: pointer;
+    }
+    .knowledge-group summary::-webkit-details-marker { display: none; }
+    .knowledge-group summary:hover, .knowledge-group details[open] summary { background: #eef2ed; }
+    .knowledge-group summary::after {
+      content: '';
+      width: 7px;
+      height: 7px;
+      justify-self: center;
+      border-right: 2px solid #426050;
+      border-bottom: 2px solid #426050;
+      transform: translateY(-2px) rotate(45deg);
+    }
+    .knowledge-group details[open] summary::after { transform: translateY(2px) rotate(225deg); }
+    .knowledge-group summary strong, .knowledge-group summary small { display: block; }
+    .knowledge-group summary strong { font-size: 15px; line-height: 1.3; }
+    .knowledge-group summary small { margin-top: 3px; color: var(--muted); font-size: 13px; line-height: 1.35; }
+    .knowledge-body { padding: 13px; font-size: 14px; line-height: 1.55; }
+    .knowledge-body > * + * { margin-top: 10px; }
+    .knowledge-body ul { margin-bottom: 0; padding-left: 20px; }
+    .knowledge-body ul:first-child { margin-top: 0; }
+    .knowledge-body li + li { margin-top: 6px; }
+    .knowledge-formulas > div { padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .knowledge-formulas > div:first-child { padding-top: 0; }
+    .knowledge-formulas dt { font-weight: 700; }
+    .knowledge-formulas dd { color: var(--muted); }
+    .knowledge-note { padding: 10px 12px; border-left: 3px solid var(--gold); border-radius: 0 6px 6px 0; background: #faf6ea; }
+    .knowledge-note strong, .knowledge-edo strong { display: block; margin-bottom: 3px; }
+    .knowledge-edo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #eef2ed;
+    }
+    .knowledge-edo > div { flex: 1 1 270px; min-width: 0; }
+    .knowledge-edo code {
+      display: block;
+      padding: 8px;
+      border: 1px solid #b6c4b8;
+      border-radius: 5px;
+      background: var(--white);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+      user-select: all;
+    }
+    .knowledge-edo button {
+      min-height: 42px;
+      padding: 6px 10px;
+      border: 1px solid #263c32;
+      border-radius: 5px;
+      background: #263c32;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .knowledge-edo button:hover { background: #354f40; }
+    #knowledge-edo-status { color: #355546; }
+    #knowledge-edo-status:empty { margin: 0; }
+    @media (max-width: 720px) {
+      .knowledge-grid { grid-template-columns: minmax(0, 1fr); }
+    }
     @media print {
       /* Reserve document padding inside the page to hide browser headers and footers. */
       @page { size: A4; margin: 0; }
@@ -704,63 +808,102 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         </article>
       </section>
       <section class="panel" id="knowledge-view" aria-labelledby="knowledge-heading" hidden>
-        <h2 id="knowledge-heading">База знаний</h2>
+        <header class="knowledge-header">
+          <h2 id="knowledge-heading">База знаний</h2>
+          <p>Памятки по расчёту поставки и оформлению сделки.</p>
+        </header>
         <div class="knowledge-grid">
-          <details open>
-            <summary>Себестоимость и наценка</summary>
-            <ul>
-              <li>Масса, т = объём, л × плотность, кг/л ÷ 1 000.</li>
-              <li>Закупка = масса, т × закупочная цена за тонну.</li>
-              <li>Себестоимость партии = закупка + доставка + расходы на отсрочку, если они есть.</li>
-              <li>Себестоимость за литр = себестоимость партии ÷ объём в литрах. При наценке 5 ₽/л добавьте 5 ₽ к цене одного литра.</li>
-            </ul>
-            <p>Пример: 5 000 л ДТ при 0,840 кг/л — 4,2 т. При закупке 114 000 ₽/т и доставке 14 000 ₽ себестоимость составляет 492 800 ₽, или 98,56 ₽/л.</p>
-          </details>
-          <details open>
-            <summary>Как считать доставку</summary>
-            <ul>
-              <li>Партии до 3 000 л отгружаются с Еганово или Мячково.</li>
-              <li>Уточните адрес слива, объём, подъезд и требования к шлангу. Для разных точек налива рассчитайте каждый рейс отдельно.</li>
-              <li>По километражу умножьте тариф на оплачиваемое расстояние. Уточните, считается ли обратный пробег.</li>
-              <li>Если стоимость рейса известна, введите её целиком. Для тарифа за тонну умножьте ставку на массу партии: 8 000 ₽/т × 2 т = 16 000 ₽.</li>
-            </ul>
-          </details>
-          <details>
-            <summary>Отсрочка и прибыль</summary>
-            <p>Если ставка задана за литр или килограмм в день, умножьте её на срок отсрочки и объём в той же единице. Например, 0,04 ₽/л в день × 5 дней × 5 000 л = 1 000 ₽.</p>
-            <p>Расчётная прибыль = сумма продажи − закупка − доставка − расходы на отсрочку. Все суммы для расчёта должны быть на одной базе по НДС. До обещания отсрочки клиенту согласуйте срок и ставку.</p>
-          </details>
-          <details>
-            <summary>Марки топлива и паспорт качества</summary>
-            <p>Для бензина уточните АИ‑92 или АИ‑95 и экологический класс. Для ДТ уточните сорт или зимний класс, стандарт и требования к предельной температуре фильтруемости.</p>
-            <p>ДТ‑Л — летнее, ДТ‑Е — межсезонное, ДТ‑З — зимнее, ДТ‑А — арктическое. К5 обозначает экологический класс. Морозостойкость уточняйте по классу топлива и ПТФ в паспорте партии.</p>
-            <p>Паспорт качества описывает конкретную партию. Декларация соответствия подтверждает соответствие требованиям технического регламента.</p>
-            <p>Для пересчёта используйте плотность из паспорта партии. Для предварительного расчёта ДТ калькулятор подставляет 0,840 кг/л. Это значение можно изменить.</p>
-          </details>
-          <details>
-            <summary>Прайс и наличие</summary>
-            <p>Перед расчётом сверьте дату котировки, марку, доступный объём и условия отпуска. Статусы «по запросу», «ограничен» и «продано» требуют отдельной проверки наличия и цены.</p>
-          </details>
-          <details>
-            <summary>Что указать в КП</summary>
-            <p>Укажите марку топлива, объём, цену за литр или тонну, итог, доставку, условия оплаты и срок действия цены. Уточните ставку НДС для сделки и укажите, включён ли налог в цену.</p>
-            <p>Отразите адрес доставки и требование заключить договор до поставки. Названия нефтебаз оставляйте во внутреннем расчёте.</p>
-          </details>
-          <details>
-            <summary>Что подготовить для договора</summary>
-            <ul>
-              <li>Из карточки контрагента возьмите полное название, ИНН, КПП, ОГРН, юридический и почтовый адреса, банковские реквизиты и контакты.</li>
-              <li>Уточните ФИО, должность и основание полномочий подписанта. При необходимости запросите доверенность или решение о назначении.</li>
-              <li>По запросу клиента подготовьте карточку ЦТР, выписку ЕГРЮЛ, устав, документы о регистрации и полномочиях директора. Дополнительные документы согласуйте по списку покупателя.</li>
-              <li>В спецификации зафиксируйте марку, объём и единицу, цену и НДС, срок, адрес, условия доставки, приёмки и оплаты.</li>
-            </ul>
-          </details>
-          <details>
-            <summary>ЭДО и история сделки</summary>
-            <p><strong>ID ООО «ЦТР» для подключения к ЭДО</strong> <code style="overflow-wrap: anywhere">2AE66E2BB07-14F2-4B25-90BD-FA52741B0A7D</code></p>
-            <p>Для обмена договором сверяйте юридическое лицо, ИНН, оператора и идентификатор в ЭДО. После отправки приглашения проверьте его статус.</p>
-            <p>Проверьте компанию и сделку по ИНН, телефону и почте. Закрепите в сделке актуальное КП, проект договора и ссылку на отправленное письмо.</p>
-          </details>
+          <section class="knowledge-group" aria-labelledby="knowledge-calculation">
+            <h3 id="knowledge-calculation">Закупка и расчёт</h3>
+            <details>
+              <summary><span><strong>Прайс и наличие</strong><small>Что проверить перед расчётом</small></span></summary>
+              <div class="knowledge-body">
+                <p>Перед расчётом сверьте дату котировки, марку, доступный объём и условия отпуска. Статусы «по запросу», «ограничен» и «продано» требуют отдельной проверки наличия и цены.</p>
+              </div>
+            </details>
+            <details>
+              <summary><span><strong>Марки топлива и паспорт качества</strong><small>Сезонность ДТ, ПТФ и плотность</small></span></summary>
+              <div class="knowledge-body">
+                <p>Для бензина уточните АИ‑92 или АИ‑95 и экологический класс. Для ДТ уточните сорт или зимний класс, стандарт и требования к предельной температуре фильтруемости (ПТФ).</p>
+                <p>ДТ‑Л — летнее, ДТ‑Е — межсезонное, ДТ‑З — зимнее, ДТ‑А — арктическое. К5 обозначает экологический класс. Морозостойкость уточняйте по классу топлива и ПТФ в паспорте партии.</p>
+                <p>Паспорт качества описывает конкретную партию. Декларация соответствия подтверждает соответствие требованиям технического регламента.</p>
+                <p class="knowledge-note"><strong>Плотность для расчёта</strong>Используйте значение из паспорта партии. Для предварительного расчёта ДТ калькулятор подставляет 0,840 кг/л. Это значение можно изменить.</p>
+              </div>
+            </details>
+            <details>
+              <summary><span><strong>Как считать доставку</strong><small>Стоимость рейса, километраж и тариф за тонну</small></span></summary>
+              <div class="knowledge-body">
+                <ul>
+                  <li>Уточните адрес слива, объём, подъезд и требования к шлангу. Для разных точек налива рассчитайте каждый рейс отдельно.</li>
+                  <li><strong>По километражу.</strong> Умножьте тариф на оплачиваемое расстояние. Уточните, считается ли обратный пробег.</li>
+                  <li><strong>За рейс.</strong> Если стоимость известна, введите её целиком.</li>
+                  <li><strong>За тонну.</strong> Умножьте ставку на массу партии. При ставке 8 000 ₽/т доставка 2 т стоит 16 000 ₽.</li>
+                </ul>
+                <p class="knowledge-note"><strong>Небольшие партии</strong>Партии до 3 000 л включительно отгружаются только с Еганово или Мячково.</p>
+              </div>
+            </details>
+            <details>
+              <summary><span><strong>Себестоимость и наценка</strong><small>Пересчёт литров в тонны и цена за литр</small></span></summary>
+              <div class="knowledge-body">
+                <dl class="knowledge-formulas">
+                  <div><dt>Масса в тоннах</dt><dd>Объём, л × плотность, кг/л ÷ 1 000</dd></div>
+                  <div><dt>Закупка</dt><dd>Масса, т × закупочная цена за тонну</dd></div>
+                  <div><dt>Себестоимость партии</dt><dd>Закупка + доставка + расходы на отсрочку</dd></div>
+                  <div><dt>Цена за литр с наценкой</dt><dd>Себестоимость партии ÷ объём, л + наценка за литр</dd></div>
+                </dl>
+                <p class="knowledge-note"><strong>Пример для 5 000 л ДТ</strong>При плотности 0,840 кг/л масса составляет 4,2 т. С закупкой по 114 000 ₽/т и доставкой за 14 000 ₽ себестоимость составит 492 800 ₽, или 98,56 ₽/л. С наценкой 5 ₽/л цена составит 103,56 ₽/л.</p>
+              </div>
+            </details>
+          </section>
+          <section class="knowledge-group" aria-labelledby="knowledge-sales">
+            <h3 id="knowledge-sales">Продажа и документы</h3>
+            <details>
+              <summary><span><strong>Отсрочка и прибыль</strong><small>Расходы на отсрочку и расчёт прибыли</small></span></summary>
+              <div class="knowledge-body">
+                <p>Если ставка задана за литр или килограмм в день, умножьте её на число оплачиваемых дней и количество топлива в той же единице.</p>
+                <p class="knowledge-note"><strong>Пример расходов на отсрочку</strong>0,04 ₽/л в день × 5 дней × 5 000 л = 1 000 ₽.</p>
+                <p><strong>Расчётная прибыль</strong> = сумма продажи − закупка − доставка − расходы на отсрочку.</p>
+                <p>Считайте все суммы на одной базе по НДС. Согласуйте срок и ставку до обещания отсрочки клиенту.</p>
+              </div>
+            </details>
+            <details>
+              <summary><span><strong>Что указать в КП</strong><small>Цена, НДС, доставка и условия оплаты</small></span></summary>
+              <div class="knowledge-body">
+                <ul>
+                  <li><strong>Топливо и цена.</strong> Марка, объём, цена за литр или тонну, итог и срок действия цены.</li>
+                  <li><strong>НДС и оплата.</strong> Ставка НДС, включён ли он в цену, условия оплаты.</li>
+                  <li><strong>Поставка.</strong> Условия и адрес доставки, требование заключить договор до поставки.</li>
+                </ul>
+                <p class="knowledge-note">Названия нефтебаз оставляйте во внутреннем расчёте.</p>
+              </div>
+            </details>
+            <details>
+              <summary><span><strong>Что подготовить для договора</strong><small>Реквизиты, подписант и спецификация</small></span></summary>
+              <div class="knowledge-body">
+                <ul>
+                  <li><strong>Карточка контрагента.</strong> Полное название, ИНН, КПП, ОГРН, юридический и почтовый адреса, банковские реквизиты и контакты.</li>
+                  <li><strong>Подписант.</strong> ФИО, должность и основание полномочий. При необходимости запросите доверенность или решение о назначении.</li>
+                  <li><strong>Документы ЦТР по запросу.</strong> Карточка компании, выписка ЕГРЮЛ, устав, документы о регистрации и полномочиях директора. Дополнительные документы согласуйте по списку покупателя.</li>
+                  <li><strong>Спецификация.</strong> Марка, объём и единица измерения, цена и НДС, срок, адрес, условия доставки, приёмки и оплаты.</li>
+                </ul>
+              </div>
+            </details>
+            <details>
+              <summary><span><strong>ЭДО и история сделки</strong><small>ID ООО «ЦТР», приглашение и документы в CRM</small></span></summary>
+              <div class="knowledge-body">
+                <div class="knowledge-edo">
+                  <div>
+                    <strong>ID ООО «ЦТР» для подключения к ЭДО</strong>
+                    <code id="knowledge-edo-id">2AE66E2BB07-14F2-4B25-90BD-FA52741B0A7D</code>
+                  </div>
+                  <button type="button" id="knowledge-copy-edo">Скопировать ID</button>
+                </div>
+                <p id="knowledge-edo-status" role="status"></p>
+                <p>Для обмена договором сверяйте юридическое лицо, ИНН, оператора и идентификатор в ЭДО. После отправки приглашения проверьте его статус.</p>
+                <p>Проверьте компанию и сделку по ИНН, телефону и почте. Закрепите в сделке актуальное КП, проект договора и ссылку на отправленное письмо.</p>
+              </div>
+            </details>
+          </section>
         </div>
       </section>
     </div>
@@ -1344,6 +1487,22 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     }
 
     const form = byId('calculator');
+    byId('knowledge-copy-edo').addEventListener('click', async () => {
+      const code = byId('knowledge-edo-id');
+      const status = byId('knowledge-edo-status');
+      status.textContent = '';
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        status.textContent = 'ID скопирован.';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = 'ID выделен. Скопируйте его вручную.';
+      }
+    });
     for (const [id, source] of [['markup-value', 'markup'], ['sale-price', 'price']]) {
       byId(id).addEventListener('input', () => { byId('sale-mode').value = source; });
     }
