@@ -417,6 +417,11 @@ h1,h2 {letter-spacing:-.035em}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible {outline:2px solid #927431;outline-offset:2px}
 @media(max-width:620px){.section-nav{width:100%}.panel{border-radius:11px}.quick{border-radius:0}}
 }
+    .deal-cells > div {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+    .deal-cells label {font-size:13px;margin:0}
+    .deal-cells b {display:inline-block;width:1.6em;color:var(--muted)}
+    .deal-cells input,.deal-cells output {width:100%;min-width:0;text-align:right;font-variant-numeric:tabular-nums}
+    .deal-cells output {padding:4px 8px;font-weight:700}
     .deal-tools {margin:14px 0;padding:14px;border:1px solid #d5dacd;border-radius:8px}
     .deal-tools summary {font-weight:700;cursor:pointer}
     .deal-tools input {max-width:100%}
@@ -446,6 +451,32 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <section class="panel" aria-labelledby="input-heading">
           <h2 id="input-heading">Параметры расчёта</h2>
           
+          <details id="deal-sheet" class="deal-tools">
+            <summary>Расчёт в порядке Google Таблицы</summary>
+            <p class="hint">Меняйте поля справа. D и E — альтернативные способы задать объём. Итоги M, R и S используют единицу объёма журнала. Цена в O или P фиксирует цену клиенту с отсрочкой. Ввод в T задаёт целевую прибыль.</p>
+            <div class="deal-cells"><div><label for="cell-B"><b>B</b> Дата</label><input type="date" id="cell-B" autocomplete="off"></div>
+<div><label for="cell-C"><b>C</b> Компания</label><input type="text" id="cell-C" autocomplete="off"></div>
+<div><label for="cell-D"><b>D</b> Объём, л</label><input inputmode="decimal" id="cell-D" autocomplete="off"></div>
+<div><label for="cell-E"><b>E</b> Масса, кг</label><input inputmode="decimal" id="cell-E" autocomplete="off"></div>
+<div><label for="cell-F"><b>F</b> Поставщик</label><input type="text" id="cell-F" autocomplete="off"></div>
+<div><label for="cell-density">Плотность партии, кг/л</label><input id="cell-density" inputmode="decimal" autocomplete="off"></div>
+<div><label for="cell-G"><b>G</b> Закупка, ₽/т</label><input inputmode="decimal" id="cell-G" autocomplete="off"></div>
+<div><label for="cell-H"><b>H</b> Закупка, ₽/л</label><input inputmode="decimal" id="cell-H" autocomplete="off"></div>
+<div><label for="cell-I"><b>I</b> Закупка, ₽/кг</label><input inputmode="decimal" id="cell-I" autocomplete="off"></div>
+<div><label for="cell-J"><b>J</b> Стоимость закупки, ₽</label><output id="cell-J">—</output></div>
+<div><label for="cell-K"><b>K</b> Доставка с доплатами, ₽</label><input inputmode="decimal" id="cell-K" autocomplete="off"></div>
+<div><label for="cell-L"><b>L</b> Дни отсрочки</label><input inputmode="decimal" id="cell-L" autocomplete="off"></div>
+<div><label for="cell-daily" id="daily-label">Ставка отсрочки за единицу в день, ₽</label><input id="cell-daily" inputmode="decimal" autocomplete="off"></div>
+<div><label for="cell-M"><b>M</b> Отсрочка за единицу, ₽</label><output id="cell-M">—</output></div>
+<div><label for="cell-N"><b>N</b> Отсрочка за партию, ₽</label><output id="cell-N">—</output></div>
+<div><label for="cell-O"><b>O</b> Продажа с отсрочкой, ₽/л</label><input inputmode="decimal" id="cell-O" autocomplete="off"></div>
+<div><label for="cell-P"><b>P</b> Продажа с отсрочкой, ₽/кг</label><input inputmode="decimal" id="cell-P" autocomplete="off"></div>
+<div><label for="cell-Q"><b>Q</b> Выручка, ₽</label><output id="cell-Q">—</output></div>
+<div><label for="cell-R"><b>R</b> Продажа минус закупка за единицу, ₽</label><output id="cell-R">—</output></div>
+<div><label for="cell-S"><b>S</b> Маржа по журналу, %</label><output id="cell-S">—</output></div>
+<div><label for="cell-T"><b>T</b> Прибыль без НДС, ₽</label><input inputmode="decimal" id="cell-T" autocomplete="off"></div></div>
+            <p id="cell-status" class="hint" role="status"></p>
+          </details>
           <form id="calculator" novalidate>
             <div class="pricing-grid">
               <section class="input-block" aria-labelledby="purchase-heading">
@@ -566,11 +597,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                       <option value="markup">Добавить наценку в рублях за единицу</option>
                       <option value="price-liter">Указать готовую цену за литр</option>
                       <option value="price">Указать готовую цену в выбранной единице</option>
+                      <option value="final">Зафиксировать цену с учётом отсрочки</option>
                       <option value="target">Заработать заданную сумму за рейс</option>
                       <option value="margin">Задать маржу в процентах от цены продажи</option>
                     </select>
                     <p class="hint" id="sale-hint">Цена включает доставку. Стоимость отсрочки прибавляется отдельно.</p>
                   </div>
+                  <div id="final-field" class="field" hidden><label for="final-price">Цена клиенту с отсрочкой за единицу</label><input id="final-price" inputmode="decimal"></div>
                   <div id="target-field" hidden><div class="field"><label for="target-profit">Хочу заработать за рейс без НДС, ₽</label><input id="target-profit" inputmode="decimal"></div></div>
                   <details class="field-full"><summary>Дополнительные расходы за рейс</summary><div class="field"><label for="extra-cost">Расходы сверх тарифа доставки, ₽</label><input id="extra-cost" inputmode="decimal"></div><div class="field"><label for="extra-note">За что доплата</label><input id="extra-note" type="text"></div><p class="hint">Входят в стоимость доставки и в расходы рейса.</p></details>
                   <div id="sale-unit-field" class="field field-full">
@@ -1315,7 +1348,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     const sheetDailyCreditRate = 0.04;
     const creditInputs = {kg: 'credit-kg', l: 'credit-l', t: 'credit-t', trip: 'credit-trip', annual: 'credit-rate'};
     const saleInputs = {
-      markup: 'markup-value', 'price-liter': 'sale-price-liter', price: 'sale-price', margin: 'margin-percent', target: 'target-profit'
+      markup: 'markup-value', 'price-liter': 'sale-price-liter', price: 'sale-price', margin: 'margin-percent', target: 'target-profit', final: 'final-price'
     };
     const numericFields = [
       'distance', 'rate', 'freight-fixed', 'freight-tonne', 'quantity', 'price', 'density',
@@ -1627,6 +1660,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 
       const saleMode = byId('sale-mode').value;
       const targetMode = saleMode === 'target';
+      const finalMode = saleMode === 'final';
+      byId('final-field').hidden = !finalMode;
       byId('target-field').hidden = !targetMode;
       const percentMode = saleMode === 'margin';
       const markupMode = saleMode === 'markup';
@@ -1636,11 +1671,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       const saleUnit = literMode ? 'l' : byId('sale-unit').value;
       const saleValue = inputs[saleInput];
       const saleAmount = load[saleUnit];
-      byId('sale-unit-field').hidden = !linkedPrices;
+      byId('sale-unit-field').hidden = !linkedPrices && !finalMode;
       byId('linked-prices').hidden = !linkedPrices;
       byId('sale-price-liter-field').hidden = !literMode;
       byId('margin-percent-field').hidden = !percentMode;
-      byId('sale-hint').textContent = targetMode ? 'Цена за единицу КП округляется вверх, чтобы сохранить прибыль после всех расходов.' : percentMode
+      byId('sale-hint').textContent = finalMode ? 'Отсрочка уже включена. При изменении расходов меняется прибыль.' : targetMode ? 'Цена за единицу КП округляется вверх, чтобы сохранить прибыль после всех расходов.' : percentMode
         ? 'Цена без отсрочки = себестоимость ÷ (1 − маржа / 100).'
         : literMode ? 'Введите цену за литр на выбранных условиях. Отсрочка прибавляется отдельно.'
           : 'Измените наценку или цену. Второе поле пересчитается автоматически.';
@@ -1685,7 +1720,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         messages.push('Маржа должна быть меньше 100%.');
       }
 
-      const rawSale = targetMode ? subtotal + saleValue * (1 + vatRate / 100) : percentMode ? subtotal / (1 - saleValue / 100)
+      const rawSale = finalMode ? saleValue * saleAmount - creditCost : targetMode ? subtotal + saleValue * (1 + vatRate / 100) : percentMode ? subtotal / (1 - saleValue / 100)
         : markupMode ? subtotal + saleValue * saleAmount : saleValue * saleAmount;
       const quoteUnit = byId('quote-unit').value;
       const billQty = load[quoteUnit === 'load' ? quantityUnit : quoteUnit];
@@ -1808,6 +1843,77 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       return copyToJournal(buildSheetRow(select.value), 'Вариант «' + title + '». Вставьте в ячейку A свободной строки.');
     }
 
+    const dealFields = {density:'density', daily:'credit-l', B:'export-date', C:'journal-reference', D:'quantity', E:'quantity', F:'export-supplier',
+      G:'price', H:'price', I:'price', K:'freight-fixed', L:'credit-days', O:'final-price', P:'final-price', T:'target-profit'};
+    const priceUnits = {G:'t', H:'l', I:'kg'};
+    const cellNumber = new Intl.NumberFormat('ru-RU',{useGrouping:false,maximumFractionDigits:6});
+    function renderDealCells() {
+      const v = sheetValues;
+      const unit = sheetUnit();
+      const amount = v.load[unit];
+      const sale = v.ready ? v.saleTotal : NaN;
+      const spread = sale - v.fuel;
+      const kgPrice = v.priceUnit === 'kg' ? v.price : v.priceUnit === 't' ? v.price / 1000 : v.price / v.density;
+      byId('daily-label').textContent = 'Дневная ставка, ₽/' + unitLabels[unit] + ' (ввод задаёт этот способ отсрочки)';
+      const values = {
+        density:byId('density').value, daily:v.creditMode === unit ? byId(creditInputs[unit]).value : '',
+        B:byId('export-date').value, C:byId('journal-reference').value, F:byId('export-supplier').value,
+        D:unit === 'l' ? amount : '', E:unit === 'kg' ? amount : '',
+        G:kgPrice * 1000, H:v.priceUnit === 'l' ? v.price : kgPrice*v.density, I:kgPrice, J:v.fuel,
+        K:v.freight, L:byId('credit-days').value, M:v.creditCost / amount, N:v.creditCost,
+        O:sale/v.load.l, P:sale/v.load.kg, Q:sale, R:spread/amount, S:spread/sale*100,
+        T:(spread-v.freight-v.creditCost)/(1+v.vatRate/100)
+      };
+      for (const [col,val] of Object.entries(values)) {
+        const field = byId('cell-'+col);
+        const editable = col in dealFields;
+        if (editable && field === document.activeElement) continue;
+        const text = typeof val !== 'number' ? val : Number.isFinite(val) ? (editable ? cellNumber : formatter).format(val) : '';
+        if (editable) field.value = text;
+        else field.textContent = text || '—';
+      }
+      byId('cell-K').disabled = excludesFreight();
+      byId('cell-status').textContent = v.ready ? 'Единица журнала — ' + unitLabels[unit] + '. Итоги учитывают округление цены в КП.' : byId('error').textContent;
+    }
+    function editDealCell(col, value) {
+      const dest = byId(col === 'daily' ? creditInputs[sheetUnit()] : dealFields[col]);
+      if (col === 'daily') byId('credit-mode').value = sheetUnit();
+      if (col === 'C' && (!byId('quote-client').value.trim() || byId('quote-client').value === dest.value)) byId('quote-client').value = value;
+      if (col === 'D' || col === 'E') {
+        byId('quantity-unit').value = col === 'D' ? 'l' : 'kg';
+        byId('export-unit').value = 'auto';
+      } else if (col in priceUnits) {
+        byId('price-unit').value = priceUnits[col];
+      } else if (col === 'O' || col === 'P') {
+        byId('sale-mode').value = 'final';
+        byId('sale-unit').value = col === 'O' ? 'l' : 'kg';
+      } else if (col === 'T') {
+        byId('sale-mode').value = 'target';
+      } else if (col === 'K') {
+        // K is the entire freight charge. Preserve the separately entered surcharge.
+        const total = parseNumber(value);
+        if (sheetValues.extra > 0) {
+          if (!(total >= sheetValues.extra)) {
+            byId('cell-status').textContent = 'Доставка должна покрывать введённую доплату ' + formatter.format(sheetValues.extra) + ' ₽. Исправьте сумму или измените доплату в форме.';
+            return;
+          }
+          value = String(total-sheetValues.extra);
+        }
+        byId('freight-mode').value = 'fixed';
+      }
+      dest.value = value;
+      dest.dispatchEvent(new Event('input',{bubbles:true}));
+      if (!dest.closest('#calculator')) calculate();
+    }
+    for (const col of Object.keys(dealFields)) {
+      const field = byId('cell-'+col);
+      field.addEventListener('input', () => editDealCell(col, field.value));
+      field.addEventListener('blur', () => queueMicrotask(renderDealCells));
+    }
+    for (const id of ['export-date','journal-reference','export-supplier']) {
+      byId(id).addEventListener('input', renderDealCells);
+    }
+
     function sheetUnit() {
       const unit = byId('export-unit').value;
       return unit === 'auto' ? (sheetValues.quantityUnit === 'l' ? 'l' : 'kg') : unit;
@@ -1832,6 +1938,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       else if (invalidCrm) hint.textContent = 'Укажите полную ссылку CRM, начиная с https://.';
       else hint.textContent = 'Вставьте всю строку с колонки A в свободной строке выбранного листа.';
       updateSheetPreview();
+      renderDealCells();
     }
 
     function updateSheetPreview() {
