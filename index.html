@@ -445,27 +445,27 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                     <select id="fuel-type">
                       <option value="">Выберите топливо</option>
                       <optgroup label="Дизельное топливо">
-                        <option>ДТ-Л-К5 — летнее</option>
-                        <option>ДТ сорта C</option>
-                        <option>ДТ сорта E — межсезонное</option>
-                        <option>ДТ сорта F</option>
-                        <option>ДТ-З-К5, класс 0</option>
-                        <option>ДТ-З-К5, класс 1</option>
-                        <option>ДТ-З-К5, класс 2</option>
-                        <option>ДТ-З-32</option>
-                        <option>ДТ-А-К5 — арктическое</option>
+                        <option data-density="0,840">ДТ-Л-К5 — летнее</option>
+                        <option data-density="0,840">ДТ сорта C</option>
+                        <option data-density="0,840">ДТ сорта E — межсезонное</option>
+                        <option data-density="0,840">ДТ сорта F</option>
+                        <option data-density="0,830">ДТ-З-К5, класс 0</option>
+                        <option data-density="0,830">ДТ-З-К5, класс 1</option>
+                        <option data-density="0,825">ДТ-З-К5, класс 2</option>
+                        <option data-density="0,825">ДТ-З-32</option>
+                        <option data-density="0,820">ДТ-А-К5 — арктическое</option>
                       </optgroup>
                       <optgroup label="Бензин">
-                        <option>АИ-92</option>
-                        <option>АИ-95</option>
-                        <option>АИ-98</option>
-                        <option>АИ-100</option>
+                        <option data-density="0,750">АИ-92</option>
+                        <option data-density="0,750">АИ-95</option>
+                        <option data-density="0,750">АИ-98</option>
+                        <option data-density="0,750">АИ-100</option>
                       </optgroup>
                       <optgroup label="Другие нефтепродукты">
-                        <option>ТС-1 — керосин</option>
-                        <option>Газойль</option>
-                        <option>Мазут</option>
-                        <option>Пропан-бутан</option>
+                        <option data-density="0,790">ТС-1 — керосин</option>
+                        <option data-density="0,850">Газойль</option>
+                        <option data-density="0,980">Мазут</option>
+                        <option data-density="0,540">Пропан-бутан</option>
                       </optgroup>
                       <option value="custom">Другой вид или марка</option>
                     </select>
@@ -525,8 +525,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                   </div>
                   <div class="field field-full">
                     <label for="density">Плотность топлива, кг/л <span class="required-mark" id="density-required" aria-hidden="true" hidden>*</span></label>
-                    <input id="density" inputmode="decimal" autocomplete="off" value="0,840" aria-describedby="density-hint">
-                    <p class="hint" id="density-hint">По умолчанию 0,840 кг/л. При необходимости введите плотность из паспорта партии.</p>
+                    <input id="density" inputmode="decimal" autocomplete="off" placeholder="По паспорту партии" aria-describedby="density-hint">
+                    <p class="hint" id="density-hint">Подстановка даёт ориентир для расчёта. Для отгрузки укажите плотность из паспорта партии при температуре, к которой приведён объём.</p>
                   </div>
                 </div>
               </section>
@@ -964,7 +964,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                 </table>
                 <p>ПТФ показывает фильтруемость в стандартном испытании. Перед обещанием работы техники на морозе сверьте требования к эксплуатации и паспорт партии. <a href="https://e-ecolog.ru/docs/JPyCoQ7ujDvE9eoLw1tcO/179" target="_blank" rel="noopener noreferrer">ГОСТ 32511‑2013, таблицы 2 и 3</a>.</p>
                 <p>Паспорт качества описывает конкретную партию. Декларация подтверждает соответствие техрегламенту. Если клиент просит «сертификат», уточните, какой документ ему нужен.</p>
-                <p class="knowledge-note"><strong>Плотность для расчёта</strong>Используйте значение из паспорта партии. Сверьте, при какой температуре указаны плотность и объём. Для предварительного расчёта ДТ калькулятор подставляет 0,840 кг/л. Это значение можно изменить.</p>
+                <p class="knowledge-note"><strong>Плотность для расчёта</strong>Используйте значение из паспорта партии. Сверьте, при какой температуре указаны плотность и объём. Для предварительного расчёта калькулятор подставляет ориентир по выбранной марке, например 0,840 кг/л для ДТ сорта F и 0,750 кг/л для бензина. Значение можно изменить. Для пропана-бутана ориентир указан для жидкой фазы.</p>
               </div>
             </details>
             <details id="knowledge-delivery-topic">
@@ -1326,6 +1326,28 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       error.textContent = hasInvalidInput ? 'Проверьте значения в выделенных полях.' : '';
       error.hidden = !hasInvalidInput;
       showAmount('knowledge-delivery-total', cost, ' ₽');
+    }
+
+    function offerDensityType(mark, family) {
+      const grade = mark.trim().toUpperCase().replace(/[–—−]/g, '-');
+      if (/^АИ-(?:92|95|98|100)$/.test(family)) return family;
+      if (family === 'Дизельное топливо') {
+        if (/^ДТ[\s-]*А(?:РКТИКА|[-\s(]|$)/.test(grade) || /КЛ(?:АСС)?\.?\s*4\b/.test(grade)) return 'ДТ-А-К5 — арктическое';
+        if (/^ДТ[\s-]*З[\s-]*32\b/.test(grade)) return 'ДТ-З-32';
+        if (/КЛ(?:АСС)?\.?\s*[23]\b/.test(grade)) return 'ДТ-З-К5, класс 2';
+        if (/КЛ(?:АСС)?\.?\s*[01]\b/.test(grade) || /^ДТ[\s-]*З/.test(grade)) return 'ДТ-З-К5, класс 1';
+        return 'ДТ-Л-К5 — летнее';
+      }
+      if (/ТС[\s-]*1\b/.test(grade)) return 'ТС-1 — керосин';
+      if (grade === 'ГАЗОЙЛЬ') return 'Газойль';
+      if (grade === 'МАЗУТ') return 'Мазут';
+      if (/^ПРОПАН[\s-]+БУТАН$/.test(grade)) return 'Пропан-бутан';
+      return '';
+    }
+
+    function applyDensityPreset(type) {
+      const option = [...byId('fuel-type').options].find(option => option.value === type);
+      byId('density').value = option?.dataset.density || '';
     }
 
     function calculate() {
@@ -1933,6 +1955,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       if (marginGoesToDelivery()) byId('quote-price-layout').value = 'split';
     });
     form.addEventListener('submit', event => event.preventDefault());
+    byId('fuel-type').addEventListener('input', event => applyDensityPreset(event.target.value));
     form.addEventListener('input', calculate);
     form.addEventListener('change', calculate);
     byId('copy-journal').addEventListener('click', copyJournalRow);
@@ -2046,6 +2069,7 @@ const offers = [["Башкортостан","АФК (площадка не ут�
         const r=offers[Number(offerBox.value)];
         byId('price').value=String(r[5]).replace(/\s/g,''); byId('price-unit').value='t';
         byId('fuel-type').value='custom'; byId('fuel-custom').value=r[3]; byId('export-supplier').value=r[2]+' · '+r[1];
+        applyDensityPreset(offerDensityType(r[3], r[4]));
         noteParameterChange(); calculate();
       });
     restoreParameters();
