@@ -101,6 +101,11 @@
       overflow: hidden;
     }
     .knowledge-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
       padding: clamp(20px, 3vw, 36px);
       background: #263c32;
       color: #fff;
@@ -108,6 +113,19 @@
     }
     .knowledge-header h2 { margin-bottom: 7px; font-size: clamp(26px, 3vw, 36px); }
     .knowledge-header p { color: #e0e8df; font-size: 15px; line-height: 1.5; }
+    .knowledge-documents-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 1px solid #aebfb2;
+      border-radius: 7px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .knowledge-documents-link:hover { background: #354f40; }
     .knowledge-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -195,8 +213,58 @@
     .knowledge-edo button:hover { background: #354f40; }
     #knowledge-edo-status { color: #355546; }
     #knowledge-edo-status:empty { margin: 0; }
+    .knowledge-documents {
+      padding: clamp(14px, 3vw, 32px);
+      border-top: 1px solid var(--line);
+      background: #f7f8f5;
+    }
+    .knowledge-documents h3 { margin-bottom: 6px; font-size: 22px; }
+    .knowledge-documents > p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .knowledge-documents-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: min-content 1fr;
+      align-items: start;
+      gap: 16px 24px;
+      margin-top: 18px;
+    }
+    .knowledge-documents-grid > section:last-child { grid-column: 2; grid-row: 1 / span 2; }
+    .knowledge-documents h4 { margin: 0 0 8px; font-size: 15px; }
+    .knowledge-documents ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--white);
+    }
+    .knowledge-documents li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px 6px 11px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .knowledge-documents li + li { border-top: 1px solid var(--line); }
+    .knowledge-documents li a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      color: #264435;
+      background: #edf2eb;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .knowledge-documents li a:hover { background: #dde9dc; text-decoration: underline; }
     @media (max-width: 720px) {
-      .knowledge-grid { grid-template-columns: minmax(0, 1fr); }
+      .knowledge-grid, .knowledge-documents-grid { grid-template-columns: minmax(0, 1fr); }
+      .knowledge-documents-grid { grid-template-rows: none; }
+      .knowledge-documents-grid > section:last-child { grid-column: auto; grid-row: auto; }
     }
     @media print {
       /* Reserve document padding inside the page to hide browser headers and footers. */
@@ -809,8 +877,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       </section>
       <section class="panel" id="knowledge-view" aria-labelledby="knowledge-heading" hidden>
         <header class="knowledge-header">
-          <h2 id="knowledge-heading">База знаний</h2>
-          <p>Памятки по расчёту поставки и оформлению сделки.</p>
+          <div>
+            <h2 id="knowledge-heading">База знаний</h2>
+            <p>Памятки по расчёту поставки и оформлению сделки.</p>
+          </div>
+          <a class="knowledge-documents-link" href="#knowledge-documents">Документы ЦТР</a>
         </header>
         <div class="knowledge-grid">
           <section class="knowledge-group" aria-labelledby="knowledge-calculation">
@@ -905,6 +976,95 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
             </details>
           </section>
         </div>
+        <section class="knowledge-documents" id="knowledge-documents" aria-labelledby="knowledge-documents-title" tabindex="-1">
+          <h3 id="knowledge-documents-title">Документы ЦТР</h3>
+          <p>Для скачивания войдите в Google-аккаунт с доступом к документам.</p>
+          <div class="knowledge-documents-grid">
+            <section aria-labelledby="knowledge-docs-group-0">
+              <h4 id="knowledge-docs-group-0">Реквизиты и регистрация</h4>
+              <ul>
+                <li>
+                  <span>Реквизиты ООО «ЦТР» — Совкомбанк</span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=1_2Ica5c2BvbBQKhFQGtMix7NKCsGZvy0" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Реквизиты ООО «ЦТР» — Совкомбанк">Скачать PDF</a>
+                </li>
+                <li>
+                  <span>Свидетельство о постановке на учёт (ИНН)</span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=1wrler6nTkXkcz7Bhm1bLA5jmDZi5pDYb" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Свидетельство о постановке на учёт (ИНН)">Скачать PDF</a>
+                </li>
+                <li>
+                  <span>Свидетельство о государственной регистрации (ОГРН)</span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=1T8x5ns4Fki8A-yFbJp1ukToX_MnWDdj9" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Свидетельство о государственной регистрации (ОГРН)">Скачать PDF</a>
+                </li>
+                <li>
+                  <span>Выписка из ЕГРЮЛ от 4 декабря 2026 года</span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=1brOejedrRXRgvOZVUTWTfW8dWh6ylUO8" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Выписка из ЕГРЮЛ от 4 декабря 2026 года">Скачать PDF</a>
+                </li>
+                <li>
+                  <span>Выписка из сервиса оценки юридических лиц от 15 октября 2026 года</span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=105pIjzzG0cUXysu8ZXAw93x24a7Xx_IF" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Выписка из сервиса оценки юридических лиц от 15 октября 2026 года">Скачать PDF</a>
+                </li>
+              </ul>
+            </section>
+            <section aria-labelledby="knowledge-docs-group-1">
+              <h4 id="knowledge-docs-group-1">Полномочия директора</h4>
+              <ul>
+                <li>
+                  <span>Приказ № 7-к о назначении директора</span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=1zi3im7qUYUso78zzRjLwaMPFEnY4X-0h" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Приказ № 7-к о назначении директора">Скачать PDF</a>
+                </li>
+                <li>
+                  <span>Решение о продлении полномочий директора, 2024</span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=13TY_sxhW0_E6gblOnuRLpKtIGiF8UBdR" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Решение о продлении полномочий директора, 2024">Скачать PDF</a>
+                </li>
+              </ul>
+            </section>
+            <section aria-labelledby="knowledge-docs-group-2">
+              <h4 id="knowledge-docs-group-2">Устав и листы записи</h4>
+              <ul>
+                <li>
+                  <span>Устав ООО «ЦТР»</span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=1kYMNCNeLSWoa6YcrYYLtivr7WhvxdRbp" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Устав ООО «ЦТР»">Скачать PDF</a>
+                </li>
+                <li>
+                  <span>Изменение в устав, 2020</span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=1wXT7hBx1S8T2uJglLvvL4jmUudPlZfjX" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Изменение в устав, 2020">Скачать PDF</a>
+                </li>
+                <li>
+                  <span>Изменения в устав, 2023</span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=1iJEYIYJcDmj-oLwSGuRGQpbOv0xbHJAa" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Изменения в устав, 2023">Скачать PDF</a>
+                </li>
+                <li>
+                  <span>Изменение в устав о местонахождении, 2023</span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=17hRJvksTvTRY9igr-6_G-Kqb1_r4b557" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Изменение в устав о местонахождении, 2023">Скачать PDF</a>
+                </li>
+                <li>
+                  <span>Изменения в устав, 2024</span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=1giwcSzNxuvaORnQSyN1tVX3xhqzPG_kS" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Изменения в устав, 2024">Скачать PDF</a>
+                </li>
+                <li>
+                  <span>Лист записи ЕГРЮЛ, 2020</span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=1TwOfZZWl6IHQ8KOpSXuEfXuc5eY3ujQO" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Лист записи ЕГРЮЛ, 2020">Скачать PDF</a>
+                </li>
+                <li>
+                  <span>Лист записи ЕГРЮЛ, 2021</span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=1PRSyTN9LXsRZmua3QWDN9yJ7iSNCX2MW" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Лист записи ЕГРЮЛ, 2021">Скачать PDF</a>
+                </li>
+                <li>
+                  <span>Лист записи ЕГРЮЛ, 2023</span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=1CuuZtB1ilqoa2f2X7i0TMg67Or6qNyls" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Лист записи ЕГРЮЛ, 2023">Скачать PDF</a>
+                </li>
+                <li>
+                  <span>Лист записи ЕГРЮЛ, 2024</span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=1_cpiXRXKIMxqcD2lCGO6SEvJZEYcpOLe" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Лист записи ЕГРЮЛ, 2024">Скачать PDF</a>
+                </li>
+                <li>
+                  <span>Свидетельство ИНН (копия из папки «Устав»)</span>
+                  <a href="https://drive.google.com/uc?export=download&amp;id=1ETn5wb2eCvKLLcIvFftam0VKzXRwpggb" target="_blank" rel="noopener noreferrer" aria-label="Скачать PDF: Свидетельство ИНН (копия из папки «Устав»)">Скачать PDF</a>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </section>
       </section>
     </div>
   </main>
@@ -1484,6 +1644,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
           byId(option.dataset.view).hidden = !active;
         }
       });
+    }
+    if (location.hash === '#knowledge-documents') {
+      viewButtons.find(button => button.dataset.view === 'knowledge-view').click();
+      requestAnimationFrame(() => byId('knowledge-documents').scrollIntoView());
     }
 
     const form = byId('calculator');
