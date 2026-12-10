@@ -72,16 +72,27 @@
     .quote-actions button:disabled { opacity: .55; cursor: default; }
     .quote-sheet { display: none; }
     .quote-sheet.preview { display: block; max-width: 760px; margin: 24px auto 0; padding: clamp(16px, 4vw, 38px); background: white; border: 1px solid var(--line); }
-    .quote-brand { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 15px; margin-bottom: 20px; border-bottom: 1px solid var(--gold); break-inside: avoid; }
-    .quote-brand img { display: block; flex: 0 1 auto; width: 125px; max-width: 32%; height: auto; }
+    .quote-brand { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 34px; break-inside: avoid; }
+    .quote-brand img { display: block; flex: 0 1 auto; width: 175px; max-width: 34%; height: auto; }
     .quote-identity { min-width: 0; text-align: right; overflow-wrap: anywhere; font-size: 12px; line-height: 1.45; color: var(--muted); }
     .quote-identity strong { display: block; font-size: 14px; color: var(--ink); }
-    .quote-sheet h2 { margin-bottom: 9px; font-size: 29px; }
+    .quote-sheet { color: #17212b; font-family: Arial, sans-serif; }
+    .quote-identity { border-left: 1px solid #71808e; padding-left: 12px; }
+    .quote-sheet h2 { margin-bottom: 9px; font: 700 20px Arial, sans-serif; text-align: center; }
+    .quote-meta { font-size: 13px; }
+    .quote-signoff { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin-top: 20px; break-inside: avoid; }
+    .quote-signoff img { object-fit: contain; width: 105px; height: 66px; }
+    .quote-signoff #quote-stamp-out { width: 86px; height: 86px; }
+    .quote-sheet .quote-product { display: block; }
+    .quote-sheet .quote-payment { display: block; font-size: 11px; color: #526371; margin-top: 3px; }
+    .quote-sheet .quote-combined th:first-child { width: 29%; }
+    .quote-sheet .quote-terms { font-size: 13px; }
+    .quote-sheet .quote-terms h3 { color: #20394c; }
     .quote-sheet p { margin-top: 7px; line-height: 1.45; overflow-wrap: anywhere; }
     .quote-sheet table { margin-top: 14px; font-size: 13px; }
     .quote-sheet table th, .quote-sheet table td { padding: 9px 8px; overflow-wrap: anywhere; }
-    .quote-sheet thead th { background: #292720; color: white; }
-    .quote-sheet tbody tr:nth-child(even) { background: #f6f2e9; }
+    .quote-sheet thead th { background: #20394c; color: white; }
+    .quote-sheet tbody tr:nth-child(even) { background: #f1f5f8; }
     .quote-sheet td:last-child { font-weight: 700; }
     .quote-sheet .quote-date { color: var(--muted); }
     .quote-sheet .quote-notes { white-space: pre-wrap; }
@@ -383,7 +394,7 @@
       .quote-brand { gap: 10px; }
       .quote-identity { font-size: 10px; }
       .quote-identity strong { font-size: 12px; }
-      .quote-sheet h2 { font-size: 21px; overflow-wrap: anywhere; }
+      .quote-sheet h2 { font-size: 17px; overflow-wrap: anywhere; }
       .quote-sheet table th:first-child { width: 31%; }
       .quote-sheet table th, .quote-sheet table td { padding-inline: 4px; }
     }
@@ -732,6 +743,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                 </details>
               </section>
             </div>
+            <details class="credit">
+              <summary>Клиент и адрес для КП</summary>
+              <div class="fields">
+                <div class="field"><label for="calculation-client">Клиент</label><input id="calculation-client" type="text" maxlength="180"></div>
+                <div class="field"><label for="calculation-delivery">Адрес доставки</label><input id="calculation-delivery" type="text" maxlength="280"></div>
+              </div>
+            </details>
             <p id="error" class="error" role="status" hidden></p>
             <div class="quote-actions">
               <button type="button" id="open-quote">Подготовить КП</button>
@@ -942,6 +960,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
             <div class="field">
               <label for="quote-vat">НДС в цене для клиента</label>
               <select id="quote-vat">
+                <option value="auto">Из расчёта</option>
                 <option value="">Не указывать</option>
                 <option value="included">НДС включён</option>
                 <option value="excluded">Без НДС</option>
@@ -956,7 +975,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
             </div>
             <div class="field field-full">
               <label for="quote-contact">Контакт для клиента</label>
-              <input id="quote-contact" type="text" maxlength="210">
+              <input id="quote-contact" type="text" maxlength="210" value="Роман Петрин, +7 (925) 669-09-69, r.petrin@centr-fuel.ru">
             </div>
             <div class="field field-full">
               <label for="quote-points">Паспорт качества и характеристики</label>
@@ -988,7 +1007,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 Корреспондентский счёт 30101810445250000360</textarea>
             </div>
           </div>
-          <p class="hint" id="quote-hint">Укажите цену продажи или маржу в разделе «Маржа и цена для клиента».</p>
+          <details class="credit">
+            <summary>Подпись и печать</summary>
+            <div class="fields">
+              <div class="field"><label for="quote-signature-file">Подпись</label><input id="quote-signature-file" type="file" accept="image/png,image/jpeg,image/webp"></div>
+              <div class="field"><label for="quote-stamp-file">Печать</label><input id="quote-stamp-file" type="file" accept="image/png,image/jpeg,image/webp"></div>
+            </div>
+            <p class="hint">Изображения используются в этой вкладке браузера и в PDF.</p>
+            <p class="error" id="quote-image-error" role="status" hidden></p>
+          </details>
+          <p class="hint" id="quote-hint">Укажите цену продажи в расчёте.</p>
           <div class="quote-actions">
             <button type="button" id="quote-preview-button">Показать КП</button>
             <button type="button" id="freeze-quote">Зафиксировать отправленное КП</button>
@@ -1007,30 +1035,29 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
             </div>
           </div>
           <h2 id="quote-title">Коммерческое предложение</h2>
-          <p><strong id="quote-client-out"></strong></p>
-          <p class="quote-date" id="quote-issued"></p>
-          <p class="quote-intro">Добрый день!</p>
-          <p>Центр Топливных Решений поставляет нефтепродукты с 2016 года.</p>
-          <p><strong id="quote-fuel-out"></strong> · <span id="quote-quantity-out"></span></p>
-          <section class="quote-section" id="quote-delivery-section" hidden>
-            <h3>Условия поставки</h3>
-            <p id="quote-delivery-out" hidden></p>
-            <p id="quote-freight-note" hidden></p>
-            <p id="quote-delivery-date-out" hidden></p>
-            <p id="quote-valid-date-out" hidden></p>
-          </section>
-          <table id="quote-combined-table">
-            <thead><tr><th scope="col">Условия оплаты</th><th scope="col" id="quote-price-title">Цена</th><th scope="col" id="quote-total-title">Сумма, ₽</th><th scope="col" id="quote-alt-title" hidden></th></tr></thead>
+          <p class="quote-meta">Для <strong id="quote-client-out"></strong></p>
+          <p class="quote-meta"><strong id="quote-fuel-out"></strong> · <span id="quote-quantity-out"></span></p>
+          <table id="quote-combined-table" class="quote-combined">
+            <thead><tr><th scope="col">Топливо</th><th scope="col">Объём</th><th scope="col" id="quote-price-title">Цена</th><th scope="col">Доставка</th><th scope="col" id="quote-total-title">Сумма, ₽</th><th scope="col" id="quote-alt-title" hidden></th></tr></thead>
             <tbody>
-              <tr><th scope="row">100% предоплата</th><td id="quote-cash-price"></td><td id="quote-cash-total"></td><td id="quote-alt-cash" hidden></td></tr>
-              <tr id="quote-deferred-row" hidden><th scope="row" id="quote-deferred-title"></th><td id="quote-deferred-price"></td><td id="quote-deferred-total"></td><td id="quote-alt-deferred" hidden></td></tr>
+              <tr><th scope="row"><span class="quote-product" id="quote-cash-fuel"></span><span class="quote-payment">100% предоплата</span></th><td id="quote-cash-volume"></td><td id="quote-cash-price"></td><td id="quote-cash-delivery"></td><td id="quote-cash-total"></td><td id="quote-alt-cash" hidden></td></tr>
+              <tr id="quote-deferred-row" hidden><th scope="row"><span class="quote-product" id="quote-deferred-fuel"></span><span class="quote-payment" id="quote-deferred-title"></span></th><td id="quote-deferred-volume"></td><td id="quote-deferred-price"></td><td id="quote-deferred-delivery"></td><td id="quote-deferred-total"></td><td id="quote-alt-deferred" hidden></td></tr>
             </tbody>
           </table>
           <table id="quote-split-table" aria-label="Раздельные цены на топливо и доставку" hidden>
             <thead><tr><th scope="col">Оплата и объём</th><th scope="col">Топливо, ₽</th><th scope="col">Доставка, ₽</th><th scope="col" id="quote-split-credit-title" hidden>Отсрочка, ₽</th><th scope="col">Итого, ₽</th></tr></thead>
             <tbody id="quote-split-rows"></tbody>
           </table>
+          <p class="quote-date" id="quote-issued"></p>
           <p id="quote-vat-out" hidden></p>
+          <p id="quote-density-out" hidden></p>
+          <section class="quote-section quote-terms" id="quote-delivery-section" hidden>
+            <h3>Условия поставки</h3>
+            <p id="quote-delivery-out" hidden></p>
+            <p id="quote-freight-note" hidden></p>
+            <p id="quote-delivery-date-out" hidden></p>
+            <p id="quote-valid-date-out" hidden></p>
+          </section>
           <p id="quote-points-out" hidden></p>
           <p id="quote-notes-out" class="quote-notes" hidden></p>
           <section class="quote-section quote-requisites" id="quote-contact-section" hidden>
@@ -1042,6 +1069,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
             <p id="quote-supplier-out" class="quote-notes" hidden></p>
             <p id="quote-bank-out" class="quote-notes" hidden></p>
           </section>
+          <div class="quote-signoff">
+            <p id="quote-signatory"></p>
+            <img id="quote-signature-out" alt="Подпись" hidden>
+            <img id="quote-stamp-out" alt="Печать" hidden>
+          </div>
         </article>
       </section>
       <section class="panel" id="knowledge-view" aria-labelledby="knowledge-heading" hidden>
@@ -2155,13 +2187,18 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 
       byId('quote-client-out').textContent = client;
       byId('quote-fuel-out').textContent = fuel;
-      byId('quote-issued').textContent = quoteDay.format(new Date());
+      byId('quote-issued').textContent = 'Расчёт на ' + quoteDay.format(new Date()) + '.';
       const unitLabel = unitLabels[unit];
       const primaryVolume = quoteQuantity.format(volume) + ' ' + unitLabel;
       const alternateVolume = twoVolumes ? quoteQuantity.format(alternate) + ' ' + unitLabel : '';
       byId('quote-quantity-out').textContent = twoVolumes
         ? primaryVolume + ' или ' + alternateVolume
         : primaryVolume;
+      for (const payment of ['cash', 'deferred']) {
+        byId('quote-' + payment + '-fuel').textContent = fuel;
+        byId('quote-' + payment + '-volume').textContent = primaryVolume;
+        byId('quote-' + payment + '-delivery').textContent = values.freightOmitted ? 'Отдельно' : 'Включена';
+      }
       byId('quote-price-title').textContent = 'Цена, ₽/' + unitLabels[unit];
       byId('quote-total-title').textContent = twoVolumes ? 'За ' + primaryVolume : 'Сумма';
       byId('quote-alt-title').textContent = twoVolumes ? 'За ' + alternateVolume : '';
@@ -2199,12 +2236,19 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       const validDate = quoteDate(byId('quote-valid-date').value);
       const freightNote = sheetValues.freightOmitted ? 'Стоимость рейса рассчитывается отдельно.' : '';
       byId('quote-delivery-section').hidden = !(delivery || deliveryDate || validDate || freightNote);
-      optionalQuoteLine('quote-delivery-out', '', delivery);
+      optionalQuoteLine('quote-delivery-out', 'Адрес доставки — ', delivery);
       optionalQuoteLine('quote-freight-note', '', freightNote);
       optionalQuoteLine('quote-delivery-date-out', 'Дата поставки — ', deliveryDate);
       optionalQuoteLine('quote-valid-date-out', 'КП действует до ', validDate);
       const vat = byId('quote-vat').value;
-      optionalQuoteLine('quote-vat-out', '', {included: 'НДС включён в цену.', excluded: 'Цена без НДС.'}[vat]);
+      const vatFromCalc = values.vatRate > 0
+        ? 'НДС ' + new Intl.NumberFormat('ru-RU').format(values.vatRate) + '% включён в цену.'
+        : 'Цена без НДС.';
+      optionalQuoteLine('quote-vat-out', '', {auto: vatFromCalc, included: 'НДС включён в цену.', excluded: 'Цена без НДС.'}[vat]);
+      optionalQuoteLine('quote-density-out', '', Number.isFinite(values.density)
+        ? 'Расчётная плотность — ' + new Intl.NumberFormat('ru-RU', {minimumFractionDigits: 3, maximumFractionDigits: 6}).format(values.density)
+          + ' кг/л. Фактическая плотность указывается в паспорте партии.'
+        : '');
       optionalQuoteLine('quote-notes-out', '', byId('quote-notes').value.trim());
       optionalQuoteLine('quote-points-out', '', byId('quote-points').value.trim());
       const contact = byId('quote-contact').value.trim();
@@ -2213,7 +2257,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       const [supplierName = '', supplierIds = '', ...supplierAddress] = byId('quote-supplier').value.trim().split('\n');
       byId('quote-supplier-name').textContent = supplierName;
       byId('quote-supplier-ids').textContent = supplierIds;
-      const supplier = supplierAddress.join('\n').trim();
+      const director = supplierAddress.find(line => /^Генеральный директор:/i.test(line));
+      byId('quote-signatory').hidden = !director;
+      byId('quote-signatory').textContent = director?.replace(/^Генеральный директор:\s*/i, 'Генеральный директор — ').split(', действует')[0] ?? '';
+      const supplier = supplierAddress.filter(line => line !== director).join('\n').trim();
       const bank = byId('quote-include-bank').checked ? byId('quote-bank').value.trim() : '';
       optionalQuoteLine('quote-supplier-out', '', supplier);
       optionalQuoteLine('quote-bank-out', '', bank);
@@ -2343,6 +2390,30 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     }
     byId('export-crm').addEventListener('input', updateSheetExport);
     const quoteForm = byId('quote-form');
+    for (const [calculationId, quoteId] of [['calculation-client', 'quote-client'], ['calculation-delivery', 'quote-delivery']]) {
+      const field = byId(calculationId);
+      const quoteField = byId(quoteId);
+      field.addEventListener('input', () => { quoteField.value = field.value; });
+      quoteField.addEventListener('input', () => { field.value = quoteField.value; });
+    }
+    for (const kind of ['signature', 'stamp']) {
+      const input = byId('quote-' + kind + '-file');
+      const output = byId('quote-' + kind + '-out');
+      input.addEventListener('change', () => {
+        if (output.src.startsWith('blob:')) URL.revokeObjectURL(output.src);
+        const file = input.files[0];
+        const allowed = file && ['image/png', 'image/jpeg', 'image/webp'].includes(file.type);
+        output.hidden = !allowed;
+        if (allowed) output.src = URL.createObjectURL(file);
+        else output.removeAttribute('src');
+        const error = byId('quote-image-error');
+        error.hidden = !file || allowed;
+        error.textContent = error.hidden ? '' : 'Выберите изображение PNG, JPEG или WebP.';
+      });
+    }
+    for (const button of viewButtons) {
+      if (button.dataset.view === 'quote-panel') button.addEventListener('click', () => refreshQuoteForm());
+    }
     quoteForm.addEventListener('submit', event => { event.preventDefault(); previewQuote(); });
     function refreshQuoteForm() {
       byId('quote-bank-field').hidden = !byId('quote-include-bank').checked;
@@ -2361,7 +2432,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         : 'Заполните обязательные поля во вкладке «Расчёт».';
       updateQuoteUnitLabel();
       updatePreviousPrice();
-      if (quoteRequested) updateQuote();
+      if (quoteRequested || (!byId('quote-panel').hidden && sheetValues.ready && byId('quote-client').value.trim())) updateQuote();
     }
     byId('quote-unit').addEventListener('change', calculate);
     quoteForm.addEventListener('input', refreshQuoteForm);
@@ -2385,7 +2456,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     };
     const parameterFields = [...document.querySelectorAll(
       '#calculator :is(input, select, textarea), #quote-form :is(input, select, textarea), .journal :is(input, select, textarea)'
-    )].filter(field => field.id && !field.disabled && !field.readOnly);
+    )].filter(field => field.id && field.type !== 'file' && !field.disabled && !field.readOnly);
     const parametersStatus = byId('parameters-status');
 
     function saveParameters() {
@@ -2562,6 +2633,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     setInterval(() => { if (!document.hidden) refreshOffers(); },300000);
     renderHistory();
     restoreParameters();
+    for (const [calculationId, quoteId] of [['calculation-client', 'quote-client'], ['calculation-delivery', 'quote-delivery']]) {
+      const field = byId(calculationId);
+      const quoteField = byId(quoteId);
+      field.value = quoteField.value || field.value;
+      quoteField.value = field.value;
+    }
     listOffers();
     refreshOffers();
     calculate();
