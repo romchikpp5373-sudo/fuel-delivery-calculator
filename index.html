@@ -465,10 +465,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       #result-content > .summary dt { color: #476254; }
       #result-content > .summary dd { font-size: clamp(14px, 1.45vw, 19px); }
       #result-content > .deal-tools { margin: 8px 0 0; padding: 10px 12px; border-color: var(--line); }
-      #negotiation .breakdown { margin: 6px 0 0; font-size: 13px; }
-      #negotiation .breakdown div { padding: 6px 0; }
-      #negotiation .breakdown div:last-child { border-bottom: 0; }
-      #negotiation .field { margin-top: 8px; }
+      #result-content > .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #result-content > .summary dd { overflow-wrap: normal; }
+      #result-content .quote-actions { margin-top: 8px; }
+      #copy-client-price { background: white; color: #234537; border-color: #baccc0; }
+      #client-price-copy-text { margin-top: 6px; width: 100%; }
+      .delivery-options { margin-top: 10px; }
+      .delivery-options > summary { cursor: pointer; font-size: 13px; font-weight: 700; }
+      .delivery-options[open] > .fields { margin-top: 10px; }
+      .delivery-options:has(input[aria-invalid="true"]) > summary { color: #a42a25; }
       @media (min-width: 1041px) {
         #calculation-view { grid-template-columns: minmax(0, 1.65fr) minmax(360px, 1fr); }
         #calculation-view > .panel:last-child { position: sticky; top: 12px; }
@@ -589,6 +594,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                 </div>
                 <section class="delivery-block" aria-labelledby="delivery-heading">
                   <h3 id="delivery-heading">Доставка</h3>
+                  <div id="freight-fixed-field" class="field field-full">
+                    <label for="freight-fixed">Доставка за рейс, ₽</label>
+                    <input id="freight-fixed" inputmode="decimal" autocomplete="off" placeholder="Например, 5000" aria-describedby="freight-fixed-hint">
+                    <p class="hint" id="freight-fixed-hint">Оставьте пустым, чтобы посчитать без стоимости рейса.</p>
+                  </div>
+                  <details class="delivery-options" id="delivery-options">
+                    <summary id="delivery-options-title">Тарифы и доплаты</summary>
                   <div class="fields">
                   <div class="field field-full">
                     <label for="freight-mode">Способ расчёта</label>
@@ -597,11 +609,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                       <option value="distance">По пробегу и тарифу</option>
                       <option value="tonne">Тариф за тонну</option>
                     </select>
-                  </div>
-                  <div id="freight-fixed-field" class="field field-full">
-                    <label for="freight-fixed">Доставка за рейс, ₽</label>
-                    <input id="freight-fixed" inputmode="decimal" autocomplete="off" placeholder="Например, 5000" aria-describedby="freight-fixed-hint">
-                    <p class="hint" id="freight-fixed-hint">Оставьте пустым, чтобы посчитать без стоимости рейса.</p>
                   </div>
                   <div id="distance-field" class="field" hidden>
                     <label for="distance">Оплачиваемый пробег, км <span class="required-mark" id="distance-required" aria-hidden="true" hidden>*</span></label>
@@ -616,7 +623,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                     <input id="freight-tonne" inputmode="decimal" autocomplete="off" aria-describedby="freight-tonne-hint">
                     <p class="hint" id="freight-tonne-hint">Тариф умножается на вес партии в тоннах. При загрузке в литрах вес рассчитывается по плотности.</p>
                   </div>
+<div class="field"><label for="extra-cost">Расходы сверх тарифа доставки, ₽</label><input id="extra-cost" inputmode="decimal"></div><div class="field"><label for="extra-note">За что доплата</label><input id="extra-note" type="text"></div><p class="hint field-full">Входят в стоимость доставки и в расходы рейса.</p>
                   </div>
+                  </details>
                   <p class="hint" id="small-load-hint" hidden>До 3 000 л включительно отгружаем с Еганово или Мячково.</p>
                 </section>
               </section>
@@ -664,15 +673,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                     <label for="minimum-profit-unit" id="minimum-profit-label">Минимальная прибыль без НДС, ₽/л</label>
                     <input id="minimum-profit-unit" inputmode="decimal" autocomplete="off" placeholder="0">
                   </div>
-                  <details class="field-full"><summary>Дополнительные расходы за рейс</summary><div class="field"><label for="extra-cost">Расходы сверх тарифа доставки, ₽</label><input id="extra-cost" inputmode="decimal"></div><div class="field"><label for="extra-note">За что доплата</label><input id="extra-note" type="text"></div><p class="hint">Входят в стоимость доставки и в расходы рейса.</p></details>
-                  <details class="field-full"><summary>Наценка в КП</summary>                  <div class="field field-full">
-                    <label for="quote-margin-target">Куда включить наценку</label>
-                    <select id="quote-margin-target" aria-describedby="margin-target-hint">
-                      <option value="fuel">В цену топлива</option>
-                      <option value="delivery">В стоимость доставки</option>
-                    </select>
-                    <p class="hint" id="margin-target-hint">Общая цена и прибыль не меняются. При наценке в доставке КП по умолчанию покажет топливо и доставку раздельно.</p>
-                  </div></details>
                 </div>
                 <details class="credit">
                   <summary>Отсрочка и НДС</summary>
@@ -748,29 +748,32 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
           <div id="result-content" hidden>
             <div class="quick" aria-live="polite" aria-atomic="true">
               <div><span class="quick-label" id="quick-price-label">Цена клиенту</span><strong id="quick-price"></strong></div>
-              <div><span class="quick-label">За рейс без НДС</span><strong id="quick-profit"></strong></div>
+              <div><span class="quick-label" id="quick-profit-label">За рейс без НДС</span><strong id="quick-profit"></strong></div>
             </div>
             <dl class="summary">
               <div><dt>К оплате за рейс</dt><dd id="sale-total">—</dd></div>
-              <div><dt>Себестоимость рейса</dt><dd id="total">—</dd></div>
+              <div><dt>Минимальная цена</dt><dd id="neg-minimum">—</dd></div>
+              <div><dt>Запас для скидки</dt><dd id="target-room">—</dd></div>
             </dl>
-            <section class="deal-tools" id="negotiation">
-              <h3>Переговоры о цене</h3>
-              <p id="neg-terms" class="hint"></p>
-              <dl class="breakdown">
-                <div><dt>Прибыль за единицу без НДС</dt><dd id="neg-unit-profit"></dd></div>
-                <div><dt>Цена без убытка</dt><dd id="neg-floor"></dd></div>
-                <div><dt>Запас скидки до безубыточности</dt><dd id="neg-room"></dd></div>
-                <div><dt>Минимальная цена с целевой прибылью</dt><dd id="neg-minimum"></dd></div>
-                <div><dt>Запас скидки с целевой прибылью</dt><dd id="target-room"></dd></div>
-              </dl>
-            </section>
+            <p class="hint" id="neg-terms"></p>
+            <div class="quote-actions">
+              <button type="button" id="copy-client-price">Скопировать цену клиенту</button>
+            </div>
+            <p class="hint" id="client-price-status" role="status" hidden></p>
+            <textarea id="client-price-copy-text" aria-label="Цена для клиента" readonly hidden></textarea>
             <details class="deal-tools"><summary>Сравнить две поставки</summary>
               <p class="hint" id="compare-terms"></p>
               <div class="fields"><div class="field"><label for="other-base">Вторая нефтебаза</label><input id="other-base" type="text"></div><div class="field"><label for="other-price">Закупка на второй базе, ₽/л</label><input id="other-price" inputmode="decimal"></div><div class="field"><label for="other-freight">Доставка со второй базы за рейс, ₽</label><input id="other-freight" inputmode="decimal"></div></div>
               <div class="deal-scroll"><table><thead><tr><th>База</th><th>Закупка, ₽/л</th><th>Доставка с доплатами, ₽</th><th>Себестоимость, ₽/л</th><th>Прибыль без НДС, ₽</th></tr></thead><tbody id="compare-rows"></tbody></table></div>
             </details>
-            <details class="deal-tools" id="client-price-breakdown">
+            <details class="deal-tools"><summary>Детали расчёта</summary>
+            <dl class="breakdown">
+              <div><dt>Себестоимость рейса</dt><dd id="total">—</dd></div>
+              <div><dt>Цена безубыточности</dt><dd id="neg-floor">—</dd></div>
+              <div><dt>Прибыль за единицу без НДС</dt><dd id="neg-unit-profit">—</dd></div>
+              <div><dt>Продажа минус закупка</dt><dd><span id="sheet-margin-per-l">—</span> / <span id="sheet-margin-per-kg">—</span></dd></div>
+            </dl>
+            <details class="cost-details" id="client-price-breakdown">
               <summary>Топливо и доставка при предоплате</summary>
               <dl class="cost-strip" id="client-price-parts">
                 <div><dt>Топливо отдельно</dt><dd id="client-fuel-unit">—</dd></div>
@@ -778,16 +781,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                 <div><dt>Итого при предоплате</dt><dd id="client-prepaid-total">—</dd></div>
               </dl>
               <p class="hint" id="client-price-breakdown-note"></p>
-            </details>
-            <details class="deal-tools"><summary>Расшифровка цены и прибыли</summary>
-            <dl class="key-metrics" aria-label="Показатели сделки">
-              <div><dt>Продажа минус закупка</dt><dd id="sheet-margin-per-l">—</dd><dd id="sheet-margin-per-kg">—</dd></div>
-              <div><dt>% Маржи</dt><dd id="sheet-margin-percent">—</dd></div>
-              <div><dt>ПРИБЫЛЬ</dt><dd id="sale-profit">—</dd><dd class="metric-note">за рейс без НДС</dd></div>
-            </dl>
-            <details class="metric-help">
-              <summary>Как считаются маржа и прибыль</summary>
-              <p class="hint">Маржа в таблице — разница между ценой продажи с отсрочкой и закупочной ценой. % маржи — доля этой разницы в выручке. Прибыль за рейс учитывает доставку, отсрочку и выбранный НДС.</p>
             </details>
             <dl class="cost-strip">
               <div><dt>Закупка</dt><dd id="fuel">—</dd></div>
@@ -819,7 +812,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
               <dl class="breakdown">
                 <div><dt>Себестоимость без отсрочки</dt><dd id="subtotal">—</dd></div>
                 <div><dt>Выручка без отсрочки</dt><dd id="sale-total-before">—</dd></div>
-                <div><dt>Маржа после доставки, %</dt><dd id="sale-margin">—</dd></div>
               </dl>
             </details></details>
           </div>
@@ -933,6 +925,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                 <option value="split">Топливо и доставка раздельно</option>
               </select>
             </div>
+<div class="field">
+                    <label for="quote-margin-target">Куда включить наценку</label>
+                    <select id="quote-margin-target" aria-describedby="margin-target-hint">
+                      <option value="fuel">В цену топлива</option>
+                      <option value="delivery">В стоимость доставки</option>
+                    </select>
+                    <p class="hint" id="margin-target-hint">Общая цена и прибыль не меняются.</p>
+                  </div>
             <p class="hint field-full" id="quote-margin-allocation" hidden></p>
             <div class="field">
               <label for="quote-alternate" id="quote-alternate-label">Второй объём</label>
@@ -1518,7 +1518,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
           : 'Минимальная цена и запас скидки указаны до начисления отсрочки.';
       showAmount('neg-unit-profit', (v.saleTotal - total) / factor / amount, suffix);
       showAmount('neg-floor', floor, suffix);
-      showAmount('neg-room', Math.max(0, current - floor), suffix);
       showAmount('neg-minimum', minimumPrice, suffix);
       showAmount('target-room', Math.max(0, current - minimumPrice), suffix);
       const rows = byId('compare-rows');
@@ -1701,6 +1700,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       const priceLabel = freightOmitted ? 'Цена без стоимости рейса' : 'Цена с доставкой';
       byId('sale-price-label').textContent = priceLabel + ', ' + suffix;
       byId('quick-price-label').textContent = priceLabel;
+      byId('quick-profit-label').textContent = freightOmitted ? 'До учёта стоимости рейса · без НДС' : 'За рейс без НДС';
+      byId('delivery-options-title').textContent = fixedFreight ? 'Тарифы и доплаты'
+        : tonneFreight ? 'Тариф за тонну и доплаты' : 'Тариф по пробегу и доплаты';
       byId('client-price-breakdown').hidden = freightOmitted;
       byId('markup-label').textContent = 'Наценка, ' + suffix;
       byId('minimum-profit-label').textContent = 'Минимальная прибыль без НДС, ' + suffix;
@@ -1817,21 +1819,20 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       byId('result-content').hidden = !ready;
       byId('result-empty').hidden = ready;
       byId('open-quote').disabled = !ready;
+      byId('client-price-status').hidden = true;
+      byId('client-price-copy-text').hidden = true;
       if (!ready) return;
       const difference = saleTotal - fuel;
       const profit = difference - freight - creditCost;
       const netProfit = profit / (1 + vatRate / 100);
       showAmount('sheet-margin-per-l', difference / load.l, ' ₽/л');
       showAmount('sheet-margin-per-kg', difference / load.kg, ' ₽/кг');
-      showAmount('sheet-margin-percent', difference / saleTotal * 100, ' %');
       const quickUnit = saleUnit;
       byId('quick-price').textContent = formatter.format(saleTotal / load[quickUnit]) + ' ₽/' + unitLabels[quickUnit];
       byId('quick-profit').classList.toggle('deal-loss', netProfit < 0);
       byId('quick-profit').textContent = (netProfit < 0 ? 'Убыток ' : 'Прибыль ') + formatter.format(Math.abs(netProfit)) + ' ₽';
-      showAmount('sale-profit', netProfit, ' ₽');
       showAmount('sale-total', saleTotal, ' ₽');
       showAmount('sale-total-before', saleBefore, ' ₽');
-      showAmount('sale-margin', profit / saleBefore * 100, ' %');
       showAmount('freight', freight, ' ₽');
       showAmount('fuel', fuel, ' ₽');
       showAmount('credit-cost', creditCost, ' ₽');
@@ -2289,11 +2290,37 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     }
     byId('quote-margin-target').addEventListener('change', () => {
       if (marginGoesToDelivery()) byId('quote-price-layout').value = 'split';
+      calculate();
     });
     form.addEventListener('submit', event => event.preventDefault());
     byId('fuel-type').addEventListener('input', event => applyDensityPreset(event.target.value));
     form.addEventListener('input', calculate);
     form.addEventListener('change', calculate);
+    byId('copy-client-price').addEventListener('click', async () => {
+      const {load, quantityUnit, saleUnit, saleTotal, creditDays, creditMode, freightOmitted} = sheetValues;
+      const fuel = byId('quote-fuel').value.trim() || quotePrices.fuelName || 'Топливо';
+      const unitsOut = quoteQuantity.format(load[quantityUnit]) + ' ' + unitLabels[quantityUnit];
+      const unitPrice = formatter.format(saleTotal / load[saleUnit]) + ' ₽/' + unitLabels[saleUnit];
+      const delivery = freightOmitted ? 'Доставка рассчитывается отдельно.' : 'Доставка включена.';
+      const terms = creditDays > 0
+        ? quoteTerm(creditDays, creditMode === 'annual' || byId('quote-days-kind').value === 'calendar')
+        : 'Предоплата';
+      const text = fuel + ' — ' + unitsOut + '. Цена ' + unitPrice + '. Итого '
+        + formatter.format(saleTotal) + ' ₽. ' + delivery + ' Оплата: ' + terms + '.';
+      const status = byId('client-price-status');
+      const field = byId('client-price-copy-text');
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = 'Цена скопирована.';
+      } catch {
+        field.value = text;
+        field.hidden = false;
+        field.focus();
+        field.select();
+        status.textContent = 'Текст выделен для копирования.';
+      }
+      status.hidden = false;
+    });
     byId('copy-journal').addEventListener('click', copyJournalRow);
     byId('apply-sheet-terms').addEventListener('click', applySheetTerms);
     byId('journal-reference').addEventListener('input', () => { updateVersionChoices(); updateSheetPreview(); });
@@ -2307,11 +2334,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       byId('quote-bank-field').hidden = !byId('quote-include-bank').checked;
       const split = !sheetValues.freightOmitted && byId('quote-price-layout').value === 'split';
       byId('quote-price-layout').closest('.field').hidden = sheetValues.freightOmitted;
+      byId('quote-margin-target').closest('.field').hidden = sheetValues.freightOmitted;
       const allocation = byId('quote-margin-allocation');
       allocation.hidden = !split;
       allocation.textContent = marginGoesToDelivery()
-        ? 'Наценка в доставке. Изменить можно во вкладке «Расчёт».'
-        : 'Наценка в топливе. Изменить можно во вкладке «Расчёт».';
+        ? 'Наценка включена в доставку.'
+        : 'Наценка включена в топливо.';
       byId('quote-hint').textContent = Number.isFinite(quotePrices?.saleBefore)
         ? (split ? 'В КП отдельно показаны топливо, доставка и стоимость отсрочки, если она есть.'
           : sheetValues.freightOmitted ? 'КП укажет, что стоимость рейса рассчитывается отдельно.'
