@@ -434,7 +434,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         min-height: 42px; border-color: #bfcfc5; background: #fff;
       }
       #calculation-view input[aria-invalid="true"] { border-color: #a42a25; }
-      #calculation-view #linked-prices input[data-driving] {
+      #calculation-view input[data-missing] { background: #fff3ef; }
+      #calculation-view .credit:has(input[data-missing]) > summary { color: #a42a25; }
+      #calculation-view #linked-prices input[data-driving]:not([aria-invalid="true"]) {
         background: #eaf5ee; border-color: #638c74; font-weight: 700;
       }
       #sale-hint { margin-top: 0; }
@@ -742,7 +744,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         </section>
         <section class="panel" aria-labelledby="result-heading">
           <h2 id="result-heading">Итоги расчёта</h2>
-          <p id="result-empty" class="result-empty" role="status">Укажите объём, закупочную цену, доставку и условия продажи.</p>
+          <p id="result-empty" class="result-empty" role="status">Итоги появятся после ввода данных.</p>
           <div id="result-content" hidden>
             <div class="quick" aria-live="polite" aria-atomic="true">
               <div><span class="quick-label" id="quick-price-label">Цена клиенту</span><strong id="quick-price"></strong></div>
@@ -1706,28 +1708,27 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 
       const minimumProfitUnit = raw['minimum-profit-unit'] ? inputs['minimum-profit-unit'] : 0;
       const vatRate = raw['vat-rate'] ? inputs['vat-rate'] : 0;
-      const required = new Map([['quantity', 'объём'], ['price', 'закупочная цена']]);
-      if (tonneFreight) required.set('freight-tonne', 'тариф доставки за тонну');
+      const required = new Set(['quantity', 'price']);
+      if (tonneFreight) required.add('freight-tonne');
       else if (distanceFreight) {
-        required.set('distance', 'пробег');
-        required.set('rate', 'тариф доставки');
+        required.add('distance');
+        required.add('rate');
       }
-      required.set(saleInput, targetMode ? 'прибыль за рейс' : percentMode ? 'процент маржи' : markupMode ? 'наценка' : 'цена продажи');
-      if (creditDays > 0) required.set(creditInput, 'ставка отсрочки');
+      required.add(saleInput);
+      if (creditDays > 0) required.add(creditInput);
       const converts = unit => (quantityUnit === 'l') !== (unit === 'l');
       const needsDensity = (targetMode && byId('quote-unit').value !== 'load' && converts(byId('quote-unit').value)) || (tonneFreight && quantityUnit === 'l') || converts(priceUnit) || converts(saleUnit)
         || (creditDays > 0 && creditRate > 0 && !annual && creditMode !== 'trip' && converts(creditMode));
-      if (needsDensity) required.set('density', 'плотность топлива');
+      if (needsDensity) required.add('density');
 
-      const invalid = new Set([...required.keys()].filter(id => raw[id] && !Number.isFinite(inputs[id])));
+      const invalid = new Set([...required].filter(id => raw[id] && !Number.isFinite(inputs[id])));
       const messages = [];
       if (fixedFreight && !freightOmitted && !Number.isFinite(inputs['freight-fixed'])) {
         invalid.add('freight-fixed');
         messages.push('Введите стоимость рейса числом от нуля или оставьте поле пустым.');
       }
       if (!Number.isFinite(extra)) { invalid.add('extra-cost'); messages.push('Проверьте дополнительные расходы.'); }
-      const blanks = [...required].filter(([id]) => !raw[id]).map(([, label]) => label);
-      if (blanks.length) messages.push('Заполните: ' + blanks.join(', ') + '.');
+      const missing = new Set([...required].filter(id => !raw[id]));
       if ((raw.quantity && !(quantity > 0)) || (raw.price && !(price > 0))) {
         if (!(quantity > 0) && raw.quantity) invalid.add('quantity');
         if (!(price > 0) && raw.price) invalid.add('price');
@@ -1770,15 +1771,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         messages.push('Цена продажи должна быть больше нуля.');
       }
       if (invalid.size) messages.push('Проверьте выделенные поля.');
-      const ready = !blanks.length && !invalid.size && Number.isFinite(total) && Number.isFinite(saleTotal);
-      if (!ready && !messages.length) messages.push('Проверьте величины для расчёта.');
+      const ready = !missing.size && !invalid.size && Number.isFinite(total) && Number.isFinite(saleTotal);
+      if (!ready && !missing.size && !messages.length) messages.push('Проверьте величины для расчёта.');
 
       for (const id of [...numericFields, 'extra-cost']) {
         const field = byId(id);
         field.required = required.has(id);
         const marker = byId(id + '-required');
         if (marker) marker.hidden = !field.required;
-        if (invalid.has(id)) field.setAttribute('aria-invalid', 'true');
+        field.toggleAttribute('data-missing', missing.has(id));
+        if (missing.has(id) || invalid.has(id)) field.setAttribute('aria-invalid', 'true');
         else field.removeAttribute('aria-invalid');
       }
       const error = byId('error');
