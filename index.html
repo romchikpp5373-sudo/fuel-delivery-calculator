@@ -2227,12 +2227,22 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     }
 
     const viewButtons = [...document.querySelectorAll('.section-nav button')];
+    const activeViewKey = 'ctr:calculator:active-view';
+    const knowledgeAnchors = ['#knowledge-delivery-topic', '#knowledge-documents'];
     for (const button of viewButtons) {
       button.addEventListener('click', () => {
         for (const option of viewButtons) {
           const active = option === button;
           option.setAttribute('aria-pressed', String(active));
           byId(option.dataset.view).hidden = !active;
+        }
+        try {
+          sessionStorage.setItem(activeViewKey, button.dataset.view);
+          if (button.dataset.view !== 'knowledge-view' && knowledgeAnchors.includes(location.hash)) {
+            history.replaceState(history.state, '', location.pathname + location.search);
+          }
+        } catch {
+          // Navigation also works when the browser restricts storage.
         }
       });
     }
@@ -2251,6 +2261,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       viewButtons.find(button => button.dataset.view === 'knowledge-view').click();
       if (knowledgeTarget === deliveryTopic) deliveryTopic.open = true;
       requestAnimationFrame(() => knowledgeTarget.scrollIntoView());
+    } else {
+      try {
+        const savedView = sessionStorage.getItem(activeViewKey);
+        viewButtons.find(button => button.dataset.view === savedView)?.click();
+      } catch {
+        // Keep the default calculation view if storage is unavailable.
+      }
     }
 
     const form = byId('calculator');
@@ -2297,16 +2314,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     form.addEventListener('input', calculate);
     form.addEventListener('change', calculate);
     byId('copy-client-price').addEventListener('click', async () => {
-      const {load, quantityUnit, saleUnit, saleTotal, creditDays, creditMode, freightOmitted} = sheetValues;
+      const {load, quantityUnit, saleUnit, saleTotal, freightOmitted} = sheetValues;
       const fuel = byId('quote-fuel').value.trim() || quotePrices.fuelName || 'Топливо';
       const unitsOut = quoteQuantity.format(load[quantityUnit]) + ' ' + unitLabels[quantityUnit];
       const unitPrice = formatter.format(saleTotal / load[saleUnit]) + ' ₽/' + unitLabels[saleUnit];
       const delivery = freightOmitted ? 'Доставка рассчитывается отдельно.' : 'Доставка включена.';
-      const terms = creditDays > 0
-        ? quoteTerm(creditDays, creditMode === 'annual' || byId('quote-days-kind').value === 'calendar')
-        : 'Предоплата';
       const text = fuel + ' — ' + unitsOut + '. Цена ' + unitPrice + '. Итого '
-        + formatter.format(saleTotal) + ' ₽. ' + delivery + ' Оплата: ' + terms + '.';
+        + formatter.format(saleTotal) + ' ₽. ' + delivery;
       const status = byId('client-price-status');
       const field = byId('client-price-copy-text');
       try {
