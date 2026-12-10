@@ -387,7 +387,6 @@
       .quote-sheet table th:first-child { width: 31%; }
       .quote-sheet table th, .quote-sheet table td { padding-inline: 4px; }
     }
-  .quick{display:flex;justify-content:space-between;gap:10px;background:#243428;color:white;padding:14px;border-radius:8px;margin-bottom:10px}.quick strong{font-size:15px}@media screen and (max-width:620px){body:has(#calculation-view:not([hidden])) .quick{position:fixed;bottom:0;left:0;right:0;z-index:5;border-radius:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}body{padding-bottom:65px}}
 @media screen {
 :root {--paper:#f4f3ee;--line:#deded4;--ink:#232e29;--gold:#ab883d}
 .top {border-bottom:1px solid var(--line);box-shadow:inset 0 3px #ae904e}
@@ -410,24 +409,79 @@ h1,h2 {letter-spacing:-.035em}
 #applied-info:empty {display:none}
 #price-picker,#price-picker select,.input-block,.panel,.field {min-width:0}
 #pick-use:disabled {opacity:.55}
-.quick {background:#263c32;border-radius:10px;align-items:center}
-.quick strong:first-child {font-size:clamp(16px,1.6vw,24px);color:#fff0c5}
-.quick strong:last-child {text-align:right}
-.quick strong.deal-loss {color:#ffd2ce}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible {outline:2px solid #927431;outline-offset:2px}
 @media(max-width:620px){.section-nav{width:100%}.panel{border-radius:11px}.quick{border-radius:0}}
 }
-    .deal-cells > div {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
-    .deal-cells label {font-size:13px;margin:0}
-    .deal-cells b {display:inline-block;width:1.6em;color:var(--muted)}
-    .deal-cells input,.deal-cells output {width:100%;min-width:0;text-align:right;font-variant-numeric:tabular-nums}
-    .deal-cells output {padding:4px 8px;font-weight:700}
     .deal-tools {margin:14px 0;padding:14px;border:1px solid #d5dacd;border-radius:8px}
     .deal-tools summary {font-weight:700;cursor:pointer}
     .deal-tools input {max-width:100%}
     .deal-scroll {overflow-x:auto}
     .deal-scroll td,.deal-scroll th {padding:7px;text-align:left}
-    .deal-loss {color:#9e2522}
+    .deal-loss { color: #a42a25; }
+    @media screen {
+      :root { --ink: #172923; --paper: #f0f3f1; --line: #dce5df; }
+      #calculation-view { gap: clamp(12px, 1.5vw, 24px); }
+      #calculation-view > .panel { padding: clamp(14px, 1.6vw, 24px); }
+      #calculation-view h2 { margin-bottom: 14px; }
+      #calculation-view h3 { font-size: 15px; }
+      #calculation-view .pricing-grid { gap: 12px; margin: 0; align-items: start; }
+      #calculation-view .input-block {
+        padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #f9fbfa;
+      }
+      #calculation-view .fields { gap: 10px 12px; }
+      #calculation-view .field label { color: #354940; }
+      #calculation-view :is(input:not([type="checkbox"]), select) {
+        min-height: 42px; border-color: #bfcfc5; background: #fff;
+      }
+      #calculation-view input[aria-invalid="true"] { border-color: #a42a25; }
+      #sale-mode, #sale-price-tonne { font-weight: 700; }
+      #sale-price-tonne { border-color: #729683; }
+      #sale-tonne-fields { grid-template-columns: minmax(0, 1fr); }
+      #calculator :is(.credit, details.field-full) summary { cursor: pointer; font-weight: 700; }
+      #calculator details.field-full:not(#price-picker) { font-size: 13px; padding: 6px 0; }
+      #calculator #price-picker { margin: 0; padding: 10px 12px; }
+      .delivery-block { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+      #parameters-status:empty { display: none; }
+      #calculator #open-quote { background: #24543f; border-color: #24543f; }
+      #calculator #save-parameters { color: #234537; background: white; border-color: #baccc0; }
+      #calculator .quote-actions { margin-top: 12px; }
+      .quick {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px;
+        padding: 15px; color: #fff; background: #183a2c; border-radius: 10px;
+      }
+      .quick > div + div { text-align: right; }
+      .quick-label { display: block; color: #cbdfd4; font-size: 12px; margin-bottom: 5px; }
+      .quick strong { font-size: clamp(16px, 1.65vw, 24px); line-height: 1.15; overflow-wrap: anywhere; }
+      .quick strong.deal-loss { color: #ffd2ce; }
+      #result-content > .summary {
+        background: #ecf4ef; color: var(--ink); margin-top: 8px; border-radius: 9px;
+        grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 11px 12px;
+      }
+      #result-content > .summary dt { color: #476254; }
+      #result-content > .summary dd { font-size: clamp(14px, 1.45vw, 19px); }
+      #result-content > .deal-tools { margin: 8px 0 0; padding: 10px 12px; border-color: var(--line); }
+      #negotiation .breakdown { margin: 6px 0 0; font-size: 13px; }
+      #negotiation .breakdown div { padding: 6px 0; }
+      #negotiation .breakdown div:last-child { border-bottom: 0; }
+      #negotiation .field { margin-top: 8px; }
+      @media (min-width: 1041px) {
+        #calculation-view { grid-template-columns: minmax(0, 1.65fr) minmax(360px, 1fr); }
+        #calculation-view > .panel:last-child { position: sticky; top: 12px; }
+      }
+      @media (max-width: 620px) {
+        #calculation-view > .panel { padding: 12px; }
+        #calculation-view .input-block { padding: 12px; }
+        #calculation-view .field label { overflow-wrap: anywhere; }
+        #calculation-view .quick {
+          position: fixed; inset: auto 0 0; z-index: 5; border-radius: 0;
+          padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+        }
+        body:has(#calculation-view:not([hidden]) #result-content:not([hidden])) {
+          padding-bottom: calc(86px + env(safe-area-inset-bottom));
+        }
+        .quick-label { font-size: 11px; }
+      }
+    }
 </style>
 </head>
 <body>
@@ -443,54 +497,17 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="wrap calculator">
       <nav class="section-nav" aria-label="Разделы калькулятора">
         <button type="button" data-view="calculation-view" aria-controls="calculation-view" aria-pressed="true">Расчёт</button>
-        <button type="button" data-view="journal-view" aria-controls="journal-view" aria-pressed="false">Google Таблицы</button>
+        <button type="button" data-view="journal-view" aria-controls="journal-view" aria-pressed="false">Экспорт в таблицы</button>
         <button type="button" data-view="quote-panel" aria-controls="quote-panel" aria-pressed="false">Коммерческое предложение</button>
         <button type="button" data-view="knowledge-view" aria-controls="knowledge-view" aria-pressed="false">База знаний</button>
       </nav>
       <div class="panels" id="calculation-view">
         <section class="panel" aria-labelledby="input-heading">
-          <h2 id="input-heading">Параметры расчёта</h2>
-          
-          <details id="deal-sheet" class="deal-tools">
-            <summary>Расчёт в порядке Google Таблицы</summary>
-            <p class="hint">Меняйте поля справа. D и E — альтернативные способы задать объём. Итоги M, R и S используют единицу объёма журнала. Цена в O или P фиксирует цену клиенту с отсрочкой. Ввод в T задаёт целевую прибыль.</p>
-            <div class="deal-cells"><div><label for="cell-B"><b>B</b> Дата</label><input type="date" id="cell-B" autocomplete="off"></div>
-<div><label for="cell-C"><b>C</b> Компания</label><input type="text" id="cell-C" autocomplete="off"></div>
-<div><label for="cell-D"><b>D</b> Объём, л</label><input inputmode="decimal" id="cell-D" autocomplete="off"></div>
-<div><label for="cell-E"><b>E</b> Масса, кг</label><input inputmode="decimal" id="cell-E" autocomplete="off"></div>
-<div><label for="cell-F"><b>F</b> Поставщик</label><input type="text" id="cell-F" autocomplete="off"></div>
-<div><label for="cell-density">Плотность партии, кг/л</label><input id="cell-density" inputmode="decimal" autocomplete="off"></div>
-<div><label for="cell-G"><b>G</b> Закупка, ₽/т</label><input inputmode="decimal" id="cell-G" autocomplete="off"></div>
-<div><label for="cell-H"><b>H</b> Закупка, ₽/л</label><input inputmode="decimal" id="cell-H" autocomplete="off"></div>
-<div><label for="cell-I"><b>I</b> Закупка, ₽/кг</label><input inputmode="decimal" id="cell-I" autocomplete="off"></div>
-<div><label for="cell-J"><b>J</b> Стоимость закупки, ₽</label><output id="cell-J">—</output></div>
-<div><label for="cell-K"><b>K</b> Доставка с доплатами, ₽</label><input inputmode="decimal" id="cell-K" autocomplete="off"></div>
-<div><label for="cell-L"><b>L</b> Дни отсрочки</label><input inputmode="decimal" id="cell-L" autocomplete="off"></div>
-<div><label for="cell-daily" id="daily-label">Ставка отсрочки за единицу в день, ₽</label><input id="cell-daily" inputmode="decimal" autocomplete="off"></div>
-<div><label for="cell-M"><b>M</b> Отсрочка за единицу, ₽</label><output id="cell-M">—</output></div>
-<div><label for="cell-N"><b>N</b> Отсрочка за партию, ₽</label><output id="cell-N">—</output></div>
-<div><label for="cell-O"><b>O</b> Продажа с отсрочкой, ₽/л</label><input inputmode="decimal" id="cell-O" autocomplete="off"></div>
-<div><label for="cell-P"><b>P</b> Продажа с отсрочкой, ₽/кг</label><input inputmode="decimal" id="cell-P" autocomplete="off"></div>
-<div><label for="cell-Q"><b>Q</b> Выручка, ₽</label><output id="cell-Q">—</output></div>
-<div><label for="cell-R"><b>R</b> Продажа минус закупка за единицу, ₽</label><output id="cell-R">—</output></div>
-<div><label for="cell-S"><b>S</b> Маржа по журналу, %</label><output id="cell-S">—</output></div>
-<div><label for="cell-T"><b>T</b> Прибыль без НДС, ₽</label><input inputmode="decimal" id="cell-T" autocomplete="off"></div></div>
-            <p id="cell-status" class="hint" role="status"></p>
-          </details>
+          <h2 id="input-heading">Параметры поставки</h2>
           <form id="calculator" novalidate>
             <div class="pricing-grid">
               <section class="input-block" aria-labelledby="purchase-heading">
-                <h3 id="purchase-heading">Закупка и доставка</h3>
-<div class="field field-full" id="price-picker">
-                  <label for="pick-search">Найти закупочную цену</label>
-                  <input id="pick-search" type="search" placeholder="Например, Машково ДТФ" autocomplete="off">
-                  <label for="pick-offer">Котировки по времени подтверждения</label>
-                  <select id="pick-offer"></select>
-                  <label class="price-options"><input type="checkbox" id="pick-all"> Показать также недоступные позиции</label>
-                  <p id="pick-info" aria-live="polite"></p>
-                  <button type="button" id="pick-use" disabled>Взять в расчёт</button>
-                  <p class="hint"><span id="feed-status" role="status"></span> · <button type="button" id="feed-refresh">Обновить</button> · <a href="https://docs.google.com/spreadsheets/d/1bM1_l6aNlyKfHKtxwwLnDnkXTxlcP1_ruupxs4QQRxo/edit#gid=582301011" target="_blank" rel="noopener">Таблица цен</a></p>
-                </div>
+                <h3 id="purchase-heading">Закупка</h3>
                 <div class="fields">
                   <div class="field">
                     <label for="quantity">Объём поставки <span class="required-mark" id="quantity-required" aria-hidden="true" hidden>*</span></label>
@@ -503,42 +520,21 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                       </select>
                     </div>
                   </div>
-                  <div class="field field-full">
-                    <strong>Условия расчёта</strong>
-                    <span>С доставкой</span>
+                  <div class="field">
+                    <label for="price">Закупочная цена <span class="required-mark" id="price-required" aria-hidden="true" hidden>*</span></label>
+                    <div class="with-unit">
+                      <input id="price" inputmode="decimal" autocomplete="off" required>
+                      <select id="price-unit" aria-label="Единица закупочной цены">
+                        <option value="t">₽/т</option>
+                        <option value="kg">₽/кг</option>
+                        <option value="l">₽/л</option>
+                      </select>
+                    </div>
                   </div>
-                  <div id="freight-fixed-field" class="field field-full">
-                    <label for="freight-fixed">Доставка за рейс, ₽ <span class="required-mark" id="freight-fixed-required" aria-hidden="true" hidden>*</span></label>
-                    <input id="freight-fixed" inputmode="decimal" required autocomplete="off" placeholder="Например, 5000" aria-describedby="freight-fixed-hint">
-                    <p class="hint" id="freight-fixed-hint">Оставьте пустым для расчёта по тарифу.</p>
-                  </div>
-                  <details class="field-full" id="freight-options"><summary>Рассчитать доставку по тарифу</summary>                  <div class="field field-full">
-                    <label for="freight-mode">Как посчитать доставку</label>
-                    <select id="freight-mode" aria-describedby="small-load-hint">
-                      <option value="fixed">Готовая сумма за рейс</option>
-                      <option value="distance">По пробегу и тарифу</option>
-                      <option value="tonne">Тариф за тонну</option>
-                    </select>
-                    <p class="hint" id="small-load-hint">Партии до 3 000 л отгружаем только с Еганово или Мячково.</p>
-                  </div>
-                  <div id="distance-field" class="field" hidden>
-                    <label for="distance">Оплачиваемый пробег, км <span class="required-mark" id="distance-required" aria-hidden="true" hidden>*</span></label>
-                    <input id="distance" inputmode="decimal" autocomplete="off" required>
-                  </div>
-                  <div id="rate-field" class="field" hidden>
-                    <label for="rate">Тариф перевозки, ₽/км <span class="required-mark" id="rate-required" aria-hidden="true" hidden>*</span></label>
-                    <input id="rate" inputmode="decimal" autocomplete="off" required>
-                  </div>
-                  <div id="freight-tonne-field" class="field field-full" hidden>
-                    <label for="freight-tonne">Тариф доставки, ₽/т <span class="required-mark" id="freight-tonne-required" aria-hidden="true" hidden>*</span></label>
-                    <input id="freight-tonne" inputmode="decimal" autocomplete="off" aria-describedby="freight-tonne-hint">
-                    <p class="hint" id="freight-tonne-hint">Тариф умножается на вес партии в тоннах. При загрузке в литрах вес рассчитывается по плотности.</p>
-                  </div>
-</details>
-                  <div class="field field-full">
+                  <div class="field">
                     <label for="fuel-type">Вид топлива</label>
                     <select id="fuel-type">
-                      <option value="">Выберите топливо</option>
+                      <option value="">Выберите марку</option>
                       <optgroup label="Дизельное топливо">
                         <option data-density="0,840">ДТ-Л-К5 — летнее</option>
                         <option data-density="0,840">ДТ сорта C</option>
@@ -570,23 +566,53 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                     <input id="fuel-custom" type="text" maxlength="180">
                   </div>
                   <div class="field">
-                    <label for="price">Закупочная цена <span class="required-mark" id="price-required" aria-hidden="true" hidden>*</span></label>
-                    <div class="with-unit">
-                      <input id="price" inputmode="decimal" autocomplete="off" required>
-                      <select id="price-unit" aria-label="Единица закупочной цены">
-                        <option value="t">₽/т</option>
-                        <option value="kg">₽/кг</option>
-                        <option value="l">₽/л</option>
-                      </select>
-                    </div>
+                    <label for="density">Плотность, кг/л <span class="required-mark" id="density-required" aria-hidden="true" hidden>*</span></label>
+                    <input id="density" inputmode="decimal" autocomplete="off" value="0,840" placeholder="По паспорту">
                   </div>
                   <input type="hidden" id="applied-record"><p id="applied-info" class="field-full hint" aria-live="polite"></p>
-                  <div class="field field-full">
-                    <label for="density">Плотность топлива, кг/л <span class="required-mark" id="density-required" aria-hidden="true" hidden>*</span></label>
-                    <input id="density" inputmode="decimal" autocomplete="off" placeholder="По паспорту партии" aria-describedby="density-hint">
-                    <p class="hint" id="density-hint">Подстановка даёт ориентир для расчёта. Для отгрузки укажите плотность из паспорта партии при температуре, к которой приведён объём.</p>
-                  </div>
+                  <details class="field field-full" id="price-picker">
+                  <summary>Выбрать цену из прайса</summary>
+                  <label for="pick-search">Найти закупочную цену</label>
+                  <input id="pick-search" type="search" placeholder="Например, Машково ДТФ" autocomplete="off">
+                  <label for="pick-offer">Котировки по времени подтверждения</label>
+                  <select id="pick-offer"></select>
+                  <label class="price-options"><input type="checkbox" id="pick-all"> Показать также недоступные позиции</label>
+                  <p id="pick-info" aria-live="polite"></p>
+                  <button type="button" id="pick-use" disabled>Взять в расчёт</button>
+                  <p class="hint"><span id="feed-status" role="status"></span> · <button type="button" id="feed-refresh">Обновить</button> · <a href="https://docs.google.com/spreadsheets/d/1bM1_l6aNlyKfHKtxwwLnDnkXTxlcP1_ruupxs4QQRxo/edit#gid=582301011" target="_blank" rel="noopener">Таблица цен</a></p>
+                </details>
                 </div>
+                <section class="delivery-block" aria-labelledby="delivery-heading">
+                  <h3 id="delivery-heading">Доставка</h3>
+                  <div class="fields">
+                  <div class="field field-full">
+                    <label for="freight-mode">Способ расчёта</label>
+                    <select id="freight-mode">
+                      <option value="fixed">Готовая сумма за рейс</option>
+                      <option value="distance">По пробегу и тарифу</option>
+                      <option value="tonne">Тариф за тонну</option>
+                    </select>
+                  </div>
+                  <div id="freight-fixed-field" class="field field-full">
+                    <label for="freight-fixed">Доставка за рейс, ₽ <span class="required-mark" id="freight-fixed-required" aria-hidden="true" hidden>*</span></label>
+                    <input id="freight-fixed" inputmode="decimal" required autocomplete="off" placeholder="Например, 5000">
+                  </div>
+                  <div id="distance-field" class="field" hidden>
+                    <label for="distance">Оплачиваемый пробег, км <span class="required-mark" id="distance-required" aria-hidden="true" hidden>*</span></label>
+                    <input id="distance" inputmode="decimal" autocomplete="off" required>
+                  </div>
+                  <div id="rate-field" class="field" hidden>
+                    <label for="rate">Тариф перевозки, ₽/км <span class="required-mark" id="rate-required" aria-hidden="true" hidden>*</span></label>
+                    <input id="rate" inputmode="decimal" autocomplete="off" required>
+                  </div>
+                  <div id="freight-tonne-field" class="field field-full" hidden>
+                    <label for="freight-tonne">Тариф доставки, ₽/т <span class="required-mark" id="freight-tonne-required" aria-hidden="true" hidden>*</span></label>
+                    <input id="freight-tonne" inputmode="decimal" autocomplete="off" aria-describedby="freight-tonne-hint">
+                    <p class="hint" id="freight-tonne-hint">Тариф умножается на вес партии в тоннах. При загрузке в литрах вес рассчитывается по плотности.</p>
+                  </div>
+                  </div>
+                  <p class="hint" id="small-load-hint" hidden>До 3 000 л включительно отгружаем с Еганово или Мячково.</p>
+                </section>
               </section>
               <section class="input-block sale" aria-labelledby="pricing-heading">
                 <h3 id="pricing-heading">Цена для клиента</h3>
@@ -594,13 +620,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                   <div class="field field-full">
                     <label for="sale-mode">Как задать цену продажи</label>
                     <select id="sale-mode" aria-describedby="sale-hint">
-                      <option value="markup">Добавить наценку в рублях за единицу</option>
+                      <option value="markup">Наценка за единицу</option>
                       <option value="price-tonne">Цена клиенту за тонну</option>
-                      <option value="price-liter">Указать готовую цену за литр</option>
-                      <option value="price">Указать готовую цену в выбранной единице</option>
-                      <option value="final">Зафиксировать цену с учётом отсрочки</option>
-                      <option value="target">Заработать заданную сумму за рейс</option>
-                      <option value="margin">Задать маржу в процентах от цены продажи</option>
+                      <option value="price-liter">Цена клиенту за литр</option>
+                      <option value="price">Цена в выбранной единице</option>
+                      <option value="final">Фиксированная цена с отсрочкой</option>
+                      <option value="target">Целевая прибыль за рейс</option>
+                      <option value="margin">Маржа в процентах</option>
                     </select>
                     <p class="hint" id="sale-hint">Цена включает доставку. Стоимость отсрочки прибавляется отдельно.</p>
                   </div>
@@ -643,7 +669,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
                     <label for="margin-percent">Маржа от цены продажи, % <span class="required-mark" id="margin-percent-required" aria-hidden="true" hidden>*</span></label>
                     <input id="margin-percent" inputmode="decimal" autocomplete="off">
                   </div>
-                  <details class="field-full"><summary>Распределение наценки в КП</summary>                  <div class="field field-full">
+                  <details class="field-full"><summary>Наценка в КП</summary>                  <div class="field field-full">
                     <label for="quote-margin-target">Куда включить наценку</label>
                     <select id="quote-margin-target" aria-describedby="margin-target-hint">
                       <option value="fuel">В цену топлива</option>
@@ -712,6 +738,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
             </div>
             <p id="error" class="error" role="status" hidden></p>
             <div class="quote-actions">
+              <button type="button" id="open-quote">Подготовить КП</button>
               <button type="button" id="save-parameters" aria-describedby="parameters-hint">Сохранить параметры</button>
               <a class="results-jump" href="#result-heading">К итогам</a>
             </div>
@@ -721,17 +748,25 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         </section>
         <section class="panel" aria-labelledby="result-heading">
           <h2 id="result-heading">Итоги расчёта</h2>
-          <p id="result-empty" class="result-empty" role="status">Заполните обязательные поля, чтобы увидеть цену и прибыль.</p>
-          <div id="result-content" hidden><div class="quick"><strong id="quick-price"></strong><strong id="quick-profit"></strong></div>
+          <p id="result-empty" class="result-empty" role="status">Укажите объём, закупочную цену, доставку и условия продажи.</p>
+          <div id="result-content" hidden>
+            <div class="quick" aria-live="polite" aria-atomic="true">
+              <div><span class="quick-label">Цена с доставкой</span><strong id="quick-price"></strong></div>
+              <div><span class="quick-label">За рейс без НДС</span><strong id="quick-profit"></strong></div>
+            </div>
+            <dl class="summary">
+              <div><dt>К оплате за рейс</dt><dd id="sale-total">—</dd></div>
+              <div><dt>Себестоимость рейса</dt><dd id="total">—</dd></div>
+            </dl>
             <section class="deal-tools" id="negotiation">
               <h3>Переговоры о цене</h3>
               <p id="neg-terms" class="hint"></p>
               <dl class="breakdown">
-                <div><dt>Прибыль после всех расходов за единицу</dt><dd id="neg-unit-profit"></dd></div>
+                <div><dt>Прибыль за единицу без НДС</dt><dd id="neg-unit-profit"></dd></div>
                 <div><dt>Цена без убытка</dt><dd id="neg-floor"></dd></div>
-                <div><dt>Скидка до безубыточности</dt><dd id="neg-room"></dd></div>
+                <div><dt>Запас скидки до безубыточности</dt><dd id="neg-room"></dd></div>
                 <div id="neg-minimum-row" hidden><dt>Минимальная цена с целевой прибылью</dt><dd id="neg-minimum"></dd></div>
-                <div id="target-room-row"><dt>Скидка с сохранением целевой прибыли</dt><dd id="target-room"></dd></div>
+                <div id="target-room-row"><dt>Запас скидки с целевой прибылью</dt><dd id="target-room"></dd></div>
               </dl>
               <div class="field" id="counter-field"><label for="counter-price">Клиент предлагает, ₽/л</label><input id="counter-price" inputmode="decimal"></div><strong id="counter-result" aria-live="polite"></strong>
             </section>
@@ -740,19 +775,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
               <div class="fields"><div class="field"><label for="other-base">Вторая нефтебаза</label><input id="other-base" type="text"></div><div class="field"><label for="other-price">Закупка на второй базе, ₽/л</label><input id="other-price" inputmode="decimal"></div><div class="field"><label for="other-freight">Доставка со второй базы за рейс, ₽</label><input id="other-freight" inputmode="decimal"></div></div>
               <div class="deal-scroll"><table><thead><tr><th>База</th><th>Закупка, ₽/л</th><th>Доставка с доплатами, ₽</th><th>Себестоимость, ₽/л</th><th>Прибыль без НДС, ₽</th></tr></thead><tbody id="compare-rows"></tbody></table></div>
             </details>
-            <dl class="summary">
-              <div><dt>Цена клиенту за рейс с отсрочкой</dt><dd id="sale-total">—</dd></div>
-              <div><dt>Себестоимость с отсрочкой</dt><dd id="total">—</dd></div>
-            </dl>
-            <section id="client-price-breakdown" aria-labelledby="client-price-heading">
-              <h3 id="client-price-heading">Что назвать клиенту при предоплате</h3>
+            <details class="deal-tools" id="client-price-breakdown">
+              <summary>Топливо и доставка при предоплате</summary>
               <dl class="cost-strip" id="client-price-parts">
                 <div><dt>Топливо отдельно</dt><dd id="client-fuel-unit">—</dd></div>
                 <div><dt>Доставка за весь объём</dt><dd id="client-freight-total">—</dd></div>
                 <div><dt>Итого при предоплате</dt><dd id="client-prepaid-total">—</dd></div>
               </dl>
               <p class="hint" id="client-price-breakdown-note"></p>
-            </section>
+            </details>
             <details class="deal-tools"><summary>Расшифровка цены и прибыли</summary>
             <dl class="key-metrics" aria-label="Показатели сделки">
               <div><dt>Продажа минус закупка</dt><dd id="sheet-margin-per-l">—</dd><dd id="sheet-margin-per-kg">—</dd></div>
@@ -1449,7 +1480,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 
     function applyDensityPreset(type) {
       const option = [...byId('fuel-type').options].find(option => option.value === type);
-      byId('density').value = option?.dataset.density || '';
+      byId('density').value = option?.dataset.density || (type ? '' : '0,840');
     }
 
     const ceilingPrice = value => Math.ceil(Number((value * 100).toFixed(9))) / 100;
@@ -1639,9 +1670,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       const validDensity = Number.isFinite(density) && density > 0;
       const load = unitsPerLoad(quantity, quantityUnit, validDensity ? density : NaN);
       const freightMode = byId('freight-mode').value;
-      const fixedFreight = (raw['freight-fixed'] !== '' || freightMode === 'fixed');
+      const fixedFreight = freightMode === 'fixed';
       const distanceFreight = !fixedFreight && freightMode === 'distance';
       const tonneFreight = !fixedFreight && freightMode === 'tonne';
+      byId('freight-fixed-field').hidden = !fixedFreight;
+      byId('small-load-hint').hidden = !(load.l > 0 && load.l <= 3000);
       byId('distance-field').hidden = !distanceFreight;
       byId('rate-field').hidden = !distanceFreight;
       byId('freight-tonne-field').hidden = !tonneFreight;
@@ -1802,6 +1835,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     function updateCalculationResults({ready, load, fuel, freight, subtotal, creditCost, saleBefore, saleTotal, total, vatRate, validDensity, quantityUnit, tonnePriceMode}) {
       byId('result-content').hidden = !ready;
       byId('result-empty').hidden = ready;
+      byId('open-quote').disabled = !ready;
       if (!ready) return;
       const difference = saleTotal - fuel;
       const profit = difference - freight - creditCost;
@@ -1810,9 +1844,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       showAmount('sheet-margin-per-kg', difference / load.kg, ' ₽/кг');
       showAmount('sheet-margin-percent', difference / saleTotal * 100, ' %');
       const quickUnit = tonnePriceMode ? 't' : Number.isFinite(load.l) ? 'l' : 'kg';
-      byId('quick-price').textContent = formatter.format(saleTotal / load[quickUnit]) + ' ₽/' + unitLabels[quickUnit] + ' клиенту';
+      byId('quick-price').textContent = formatter.format(saleTotal / load[quickUnit]) + ' ₽/' + unitLabels[quickUnit];
       byId('quick-profit').classList.toggle('deal-loss', netProfit < 0);
-      byId('quick-profit').textContent = (netProfit < 0 ? 'Убыток ' : 'Прибыль ') + formatter.format(Math.abs(netProfit)) + ' ₽ без НДС';
+      byId('quick-profit').textContent = (netProfit < 0 ? 'Убыток ' : 'Прибыль ') + formatter.format(Math.abs(netProfit)) + ' ₽';
       showAmount('sale-profit', netProfit, ' ₽');
       showAmount('sale-total', saleTotal, ' ₽');
       showAmount('sale-total-before', saleBefore, ' ₽');
@@ -1865,76 +1899,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       return copyToJournal(buildSheetRow(select.value), 'Вариант «' + title + '». Вставьте в ячейку A свободной строки.');
     }
 
-    const dealFields = {density:'density', daily:'credit-l', B:'export-date', C:'journal-reference', D:'quantity', E:'quantity', F:'export-supplier',
-      G:'price', H:'price', I:'price', K:'freight-fixed', L:'credit-days', O:'final-price', P:'final-price', T:'target-profit'};
-    const priceUnits = {G:'t', H:'l', I:'kg'};
-    const cellNumber = new Intl.NumberFormat('ru-RU',{useGrouping:false,maximumFractionDigits:6});
-    function renderDealCells() {
-      const v = sheetValues;
-      const unit = sheetUnit();
-      const amount = v.load[unit];
-      const sale = v.ready ? v.saleTotal : NaN;
-      const spread = sale - v.fuel;
-      const kgPrice = v.priceUnit === 'kg' ? v.price : v.priceUnit === 't' ? v.price / 1000 : v.price / v.density;
-      byId('daily-label').textContent = 'Дневная ставка, ₽/' + unitLabels[unit] + ' (ввод задаёт этот способ отсрочки)';
-      const values = {
-        density:byId('density').value, daily:v.creditMode === unit ? byId(creditInputs[unit]).value : '',
-        B:byId('export-date').value, C:byId('journal-reference').value, F:byId('export-supplier').value,
-        D:unit === 'l' ? amount : '', E:unit === 'kg' ? amount : '',
-        G:kgPrice * 1000, H:v.priceUnit === 'l' ? v.price : kgPrice*v.density, I:kgPrice, J:v.fuel,
-        K:v.freight, L:byId('credit-days').value, M:v.creditCost / amount, N:v.creditCost,
-        O:sale/v.load.l, P:sale/v.load.kg, Q:sale, R:spread/amount, S:spread/sale*100,
-        T:(spread-v.freight-v.creditCost)/(1+v.vatRate/100)
-      };
-      for (const [col,val] of Object.entries(values)) {
-        const field = byId('cell-'+col);
-        const editable = col in dealFields;
-        if (editable && field === document.activeElement) continue;
-        const text = typeof val !== 'number' ? val : Number.isFinite(val) ? (editable ? cellNumber : formatter).format(val) : '';
-        if (editable) field.value = text;
-        else field.textContent = text || '—';
-      }
-      byId('cell-status').textContent = v.ready ? 'Единица журнала — ' + unitLabels[unit] + '. Итоги учитывают округление цены в КП.' : byId('error').textContent;
-    }
-    function editDealCell(col, value) {
-      const dest = byId(col === 'daily' ? creditInputs[sheetUnit()] : dealFields[col]);
-      if (col === 'daily') byId('credit-mode').value = sheetUnit();
-      if (col === 'C' && (!byId('quote-client').value.trim() || byId('quote-client').value === dest.value)) byId('quote-client').value = value;
-      if (col === 'D' || col === 'E') {
-        byId('quantity-unit').value = col === 'D' ? 'l' : 'kg';
-        byId('export-unit').value = 'auto';
-      } else if (col in priceUnits) {
-        byId('price-unit').value = priceUnits[col];
-      } else if (col === 'O' || col === 'P') {
-        byId('sale-mode').value = 'final';
-        byId('sale-unit').value = col === 'O' ? 'l' : 'kg';
-      } else if (col === 'T') {
-        byId('sale-mode').value = 'target';
-      } else if (col === 'K') {
-        // K is the entire freight charge. Preserve the separately entered surcharge.
-        const total = parseNumber(value);
-        if (sheetValues.extra > 0) {
-          if (!(total >= sheetValues.extra)) {
-            byId('cell-status').textContent = 'Доставка должна покрывать введённую доплату ' + formatter.format(sheetValues.extra) + ' ₽. Исправьте сумму или измените доплату в форме.';
-            return;
-          }
-          value = String(total-sheetValues.extra);
-        }
-        byId('freight-mode').value = 'fixed';
-      }
-      dest.value = value;
-      dest.dispatchEvent(new Event('input',{bubbles:true}));
-      if (!dest.closest('#calculator')) calculate();
-    }
-    for (const col of Object.keys(dealFields)) {
-      const field = byId('cell-'+col);
-      field.addEventListener('input', () => editDealCell(col, field.value));
-      field.addEventListener('blur', () => queueMicrotask(renderDealCells));
-    }
-    for (const id of ['export-date','journal-reference','export-supplier']) {
-      byId(id).addEventListener('input', renderDealCells);
-    }
-
     function sheetUnit() {
       const unit = byId('export-unit').value;
       return unit === 'auto' ? (sheetValues.quantityUnit === 'l' ? 'l' : 'kg') : unit;
@@ -1959,7 +1923,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       else if (invalidCrm) hint.textContent = 'Укажите полную ссылку CRM, начиная с https://.';
       else hint.textContent = 'Вставьте всю строку с колонки A в свободной строке выбранного листа.';
       updateSheetPreview();
-      renderDealCells();
     }
 
     function updateSheetPreview() {
@@ -2288,6 +2251,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         }
       });
     }
+    byId('open-quote').addEventListener('click', () => {
+      const quoteTab = viewButtons.find(button => button.dataset.view === 'quote-panel');
+      quoteTab.click();
+      quoteTab.focus();
+      quoteTab.scrollIntoView({block: 'nearest'});
+    });
     const deliveryTopic = byId('knowledge-delivery-topic');
     byId('knowledge-delivery-link').addEventListener('click', () => { deliveryTopic.open = true; });
     const knowledgeTarget = [deliveryTopic, byId('knowledge-documents')].find(
@@ -2407,6 +2376,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
             }
           }
         }
+        if (saved['shipping-choice'] === 'included' && saved['freight-fixed']?.trim()) {
+          byId('freight-mode').value = 'fixed';
+        }
         parametersStatus.textContent = 'Загружены сохранённые параметры.';
       } catch {
         // The calculator can still run with its defaults when browser storage is unavailable.
@@ -2461,7 +2433,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       let saved;
       try { saved = JSON.parse(field.value); } catch { saved = null; }
       const display = byId('applied-info');
-      if (!saved) { display.classList.remove('deal-loss'); display.textContent = byId('price').value ? 'Закупочная цена введена вручную.' : ''; return; }
+      if (!saved) { display.classList.remove('deal-loss'); display.textContent = ''; return; }
       const latest = quotes.find(r => offerKey(r) === offerKey(saved));
       const changed = latest && [5,6,7,8].some(i => latest[i] !== saved[i]);
       const liters = sheetValues?.load.l;
@@ -2537,7 +2509,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     setInterval(() => { if (!document.hidden) refreshOffers(); },300000);
     renderHistory();
     restoreParameters();
-    byId("freight-options").open = byId("freight-mode").value !== "fixed";
     listOffers();
     refreshOffers();
     calculate();
